@@ -1,4 +1,11 @@
-# KlickyHaptics
+<p align="center">
+  <img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/2b34836c-a096-40f9-bdf4-5715bbf29c79" />
+</p>
+
+<h1 align="center">KlickyHaptics</h1>efdef
+
+> 기본 타건음으로 치실 겁니까, 청축으로 치실 겁니까?
+
 
 맥북 내장 트랙패드의 진동으로 타건음을 만드는 macOS 메뉴 막대 앱입니다. 스피커나 헤드폰을 쓰지 않습니다. 실제 키가 부딪히는 소리에 진동으로 만든 타격음이 더해집니다.
 
