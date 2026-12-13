@@ -1,0 +1,27 @@
+# KlickyHaptics
+
+맥북 내장 트랙패드의 진동으로 타건음을 만드는 macOS 메뉴 막대 앱입니다. 스피커나 헤드폰을 쓰지 않습니다. 실제 키가 부딪히는 소리에 진동으로 만든 타격음이 더해집니다.
+
+## 시작하기
+
+1. [릴리스](https://github.com/EJH-BAE/KlickyHaptics/releases/latest)에서 Apple Silicon용 ZIP을 받아 압축을 풀고 KlickyHaptics.app을 응용 프로그램 폴더로 옮깁니다.
+2. 설정 창에서 적축, 갈축, 청축을 번갈아 선택하고 같은 문장을 입력해 보세요. 적축은 동시에 내려앉고 갈축은 가벼운 걸림 뒤에 바닥음이 납니다. 청축은 첫 클릭이 더 강하고 두 소리 사이가 깁니다.
+3. 다른 앱에서 쓰려면 **백그라운드에서 사용**을 켜고 시스템 설정 → 개인정보 보호 및 보안 → 입력 모니터링에서 KlickyHaptics를 허용합니다. 창을 닫은 뒤에도 메뉴 막대에서 설정을 바꾸거나 앱을 종료할 수 있습니다.
+
+24가지 프리셋과 음색, 세기, 키 복귀음 설정을 자동 저장합니다. 세기 100%를 넘는 구간에서는 축별 출력 여유에 따라 증폭량이 달라집니다. 타건 강도 반영은 기본으로 꺼져 있으며 켜면 내장 가속도계로 본체에 전해진 충격을 추정합니다. 입력 문자열을 기록하거나 전송하지 않습니다.
+
+## 지원 환경
+
+Apple Silicon 맥북, Force Touch 트랙패드, macOS 14 이상을 대상으로 빌드합니다. 비공개 시스템 인터페이스를 사용해 기기와 OS 버전에 따라 동작이 달라질 수 있습니다. v1.0.0은 임시 서명된 미공증 빌드로 macOS가 실행을 제한할 수 있습니다.
+
+## 빌드와 테스트
+
+Xcode Command Line Tools와 Swift 컴파일러가 필요합니다.
+
+```sh
+swiftc Sources/Pattern.swift Sources/Preferences.swift Tests/main.swift -o /tmp/klicky-tests
+/tmp/klicky-tests
+sh build.sh
+```
+
+빌드하면 현재 폴더에 앱과 배포용 ZIP이 생성됩니다. 트랙패드 구동과 가속도계 데이터 해석에는 [nospeaker](https://github.com/os6/nospeaker)와 [apple-silicon-accelerometer](https://github.com/olvvier/apple-silicon-accelerometer)를 참고했습니다.
