@@ -1,0 +1,318 @@
+import SwiftUI
+
+final class Feedback: ObservableObject {
+  @Published var message = ""
+  @Published var global = false
+  @Published var collection: Switch.Collection = .classic
+  @Published var settings = Preferences() {
+    didSet {
+      guard oldValue != settings else { return }
+      if oldValue.enabled != settings.enabled || oldValue.adaptive != settings.adaptive {
+        keys = Keys()
+        updateSensor()
+      }
+      do { try settings.save() } catch { message = "설정 저장 실패 · " + error.localizedDescription }
+    }
+  }
+  @Published var measured: Double?
+  @Published var sensorError = ""
+  private let sensor = Sensor()
+
+  private func updateSensor() {
+    measured = nil
+    sensorError = ""
+    guard settings.enabled && settings.adaptive else {
+      sensor.stop()
+      return
+    }
+    do { try sensor.start() } catch { sensorError = "가속도계 연결 실패 · 고정 세기로 동작합니다. (\(error))" }
+  }
+  private var motor: Motor?
+  private var keys = Keys()
+  private var tap: CFMachPort?
+  private var monitor: Any?
+
+  init() {
+    do { settings = try Preferences.load() } catch {
+      message = "설정 복원 실패 · " + error.localizedDescription
+    }
+    updateSensor()
+    if settings.background { setGlobal(true) }
+    monitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .keyUp]) { [weak self] event in
+      self?.handle(event.keyCode, up: event.type == .keyUp, repeated: event.isARepeat)
+      if event.modifierFlags.contains(.command)
+        || [48, 53, 123, 124, 125, 126].contains(event.keyCode)
+      {
+        return event
+      }
+      return nil
+    }
+  }
+
+  func handle(_ code: UInt16, up: Bool, repeated: Bool) {
+    guard settings.enabled, keys.accept(code, up: up, repeated: repeated) else { return }
+    guard !up || settings.release else { return }
+    let now = ProcessInfo.processInfo.systemUptime
+    let useSensor = settings.adaptive && !up && code != UInt16.max
+    let reading =
+      useSensor ? sensor.impact.strength(at: now, sensitivity: settings.sensitivity) : nil
+    if useSensor { measured = reading }
+    let force = reading ?? 0.5
+    let amplitude = settings.outputLevel(key: code, up: up, force: force)
+    do {
+      if motor == nil { motor = try Motor() }
+      let tones = settings.profile.tones(key: code, up: up, color: settings.color, force: force)
+      try motor?.strike(tones, level: amplitude)
+      sensor.impact.maskMotor(at: ProcessInfo.processInfo.systemUptime)
+    } catch {
+      motor = nil
+      settings.enabled = false
+      message = error.localizedDescription
+    }
+  }
+
+  private var pendingRelease: DispatchWorkItem?
+
+  func select(_ profile: Switch) {
+    pendingRelease?.cancel()
+    settings.profile = profile
+    handle(UInt16.max, up: false, repeated: false)
+    let release = DispatchWorkItem { [weak self] in
+      self?.handle(UInt16.max, up: true, repeated: false)
+    }
+    pendingRelease = release
+    DispatchQueue.main.asyncAfter(deadline: .now() + 0.09, execute: release)
+  }
+
+  func chooseBackground(_ active: Bool) {
+    settings.background = active
+    setGlobal(active, request: active)
+  }
+
+  func reconnect() {
+    if settings.background && !global && CGPreflightListenEventAccess() { setGlobal(true) }
+  }
+
+  private func setGlobal(_ active: Bool, request: Bool = false) {
+    if let tap { CFMachPortInvalidate(tap) }
+    tap = nil
+    global = false
+    keys = Keys()
+    message = ""
+    guard active else { return }
+    guard CGPreflightListenEventAccess() || (request && CGRequestListenEventAccess()) else {
+      message = "시스템 설정 → 개인정보 보호 및 보안 → 입력 모니터링에서 허용 후 다시 켜세요."
+      return
+    }
+    let mask: CGEventMask = (1 << CGEventType.keyDown.rawValue) | (1 << CGEventType.keyUp.rawValue)
+    let port = CGEvent.tapCreate(
+      tap: .cgSessionEventTap, place: .tailAppendEventTap,
+      options: .listenOnly, eventsOfInterest: mask,
+      callback: { _, type, event, context in
+        guard let context else { return nil }
+        let feedback = Unmanaged<Feedback>.fromOpaque(context).takeUnretainedValue()
+        if type == .tapDisabledByTimeout, let tap = feedback.tap {
+          feedback.keys = Keys()
+          CGEvent.tapEnable(tap: tap, enable: true)
+        } else if type == .tapDisabledByUserInput {
+          feedback.setGlobal(false)
+          feedback.message = "입력 감지가 중단됐어요. 다시 켜세요."
+        } else if !NSApp.isActive {
+          feedback.handle(
+            UInt16(truncatingIfNeeded: event.getIntegerValueField(.keyboardEventKeycode)),
+            up: type == .keyUp, repeated: event.getIntegerValueField(.keyboardEventAutorepeat) != 0)
+        }
+        return Unmanaged.passUnretained(event)
+      }, userInfo: Unmanaged.passUnretained(self).toOpaque())
+    guard let port, let source = CFMachPortCreateRunLoopSource(nil, port, 0) else {
+      message = "입력 모니터링 권한을 확인하고 앱을 다시 열어 주세요."
+      return
+    }
+    tap = port
+    CFRunLoopAddSource(CFRunLoopGetMain(), source, .commonModes)
+    global = true
+  }
+}
+
+final class AppDelegate: NSObject, NSApplicationDelegate {
+  func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
+}
+
+@main struct KlickyHaptics: App {
+  @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
+  @Environment(\.openWindow) private var openWindow
+  @StateObject private var feedback = Feedback()
+  var body: some Scene {
+    Window("KlickyHaptics 1.0.0", id: "main") {
+      Panel(feedback: feedback)
+        .onReceive(
+          NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)
+        ) { _ in
+          feedback.reconnect()
+        }
+    }.windowResizability(.contentSize)
+    MenuBarExtra(
+      "KlickyHaptics", systemImage: feedback.settings.enabled ? "waveform" : "pause.circle"
+    ) {
+      Text(feedback.global && feedback.settings.enabled ? "백그라운드 작동 중" : "백그라운드 꺼짐")
+      Toggle("진동", isOn: $feedback.settings.enabled)
+      Text("현재 축 · " + feedback.settings.profile.rawValue)
+      ForEach(Switch.Collection.allCases, id: \.self) { group in
+        Menu(group.rawValue) {
+          ForEach(group.profiles, id: \.self) { item in
+            Button {
+              feedback.select(item)
+            } label: {
+              if item == feedback.settings.profile {
+                Label(item.rawValue, systemImage: "checkmark")
+              } else {
+                Text(item.rawValue)
+              }
+            }
+          }
+        }
+      }
+      Divider()
+      Button("설정 열기…") {
+        openWindow(id: "main")
+        NSApp.activate(ignoringOtherApps: true)
+      }
+      Button("KlickyHaptics 종료") { NSApp.terminate(nil) }.keyboardShortcut("q")
+    }
+  }
+}
+
+extension Switch {
+  fileprivate var appearance: (color: Color, caption: String) {
+    switch self {
+    case .red: return (.red, "걸림 없이 사뿐한 톡")
+    case .brown: return (.brown, "살짝 걸린 뒤 도각")
+    case .blue: return (.blue, "선명하게 딸깍")
+    case .black: return (.primary, "낮고 묵직한 탁")
+    case .silver: return (.gray, "짧고 빠른 틱")
+    case .green: return (.green, "무게감 있는 철컥")
+    case .light: return (.orange, "가벼운 걸림")
+    case .heavy: return (.brown, "깊고 뚜렷한 걸림")
+    case .purple: return (.purple, "초반에 튀는 팝")
+    case .clear: return (.gray, "끝이 단단한 턱")
+    case .amber: return (.yellow, "부드러운 두 박자")
+    case .grey: return (.indigo, "낮게 걸리는 둑")
+    case .white: return (.cyan, "얇은 이중 클릭")
+    case .sharp: return (.pink, "유리처럼 맑은 칙")
+    case .dry: return (.orange, "짧게 끊기는 딱")
+    case .pebble: return (.teal, "구르는 도도각")
+    case .deep: return (.purple, "두툼한 울림")
+    case .pop: return (.mint, "탄력 있게 팡")
+    case .silentRed: return (.red, "작고 매끈한 톡")
+    case .silentBrown: return (.brown, "옅은 걸림과 톡")
+    case .silentBlack: return (.primary, "둔탁하고 짧은 툭")
+    case .cream: return (.orange, "폭신한 도각")
+    case .bubble: return (.teal, "몽글한 보글보글")
+    case .soft: return (.indigo, "조용한 사각사각")
+    }
+  }
+}
+
+struct Panel: View {
+  @ObservedObject var feedback: Feedback
+  var body: some View {
+    VStack(alignment: .leading, spacing: 20) {
+      HStack {
+        Label("KlickyHaptics", systemImage: "waveform").font(.title.bold())
+        Text(feedback.settings.profile.rawValue).foregroundStyle(.secondary)
+        Spacer()
+        Toggle("진동", isOn: $feedback.settings.enabled).toggleStyle(.switch)
+          .onChange(of: feedback.settings.enabled) {
+            if feedback.settings.enabled { feedback.message = "" }
+          }
+      }
+      Picker("축 모음", selection: $feedback.collection) {
+        ForEach(Switch.Collection.allCases, id: \.self) { group in
+          Text(group.rawValue).tag(group)
+        }
+      }.pickerStyle(.segmented).labelsHidden()
+        .onChange(of: feedback.settings.profile, initial: true) {
+          feedback.collection = feedback.settings.profile.collection
+        }
+      LazyVGrid(
+        columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3), spacing: 10
+      ) {
+        ForEach(feedback.collection.profiles, id: \.self) {
+          item in
+          let selected = feedback.settings.profile == item
+          let (color, caption) = item.appearance
+          Button {
+            feedback.select(item)
+          } label: {
+            VStack(spacing: 8) {
+              ZStack {
+                RoundedRectangle(cornerRadius: 6).fill(color.opacity(0.20)).frame(
+                  width: 34, height: 30)
+                RoundedRectangle(cornerRadius: 4).fill(color).frame(width: 22, height: 22)
+                Image(systemName: "plus").font(.system(size: 14, weight: .heavy))
+                  .foregroundStyle(.black.opacity(0.58))
+              }
+              Text(item.rawValue).bold()
+              Text(caption)
+                .font(.caption).foregroundStyle(.secondary)
+            }.frame(maxWidth: .infinity).padding(.vertical, 12)
+              .background(
+                color.opacity(selected ? 0.17 : 0.05), in: RoundedRectangle(cornerRadius: 15)
+              )
+              .overlay(
+                RoundedRectangle(cornerRadius: 15).stroke(color.opacity(selected ? 0.9 : 0.15)))
+          }.buttonStyle(.plain).accessibilityAddTraits(selected ? .isSelected : [])
+        }
+      }
+      Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 12) {
+        GridRow {
+          Text("음색")
+          Slider(value: $feedback.settings.color, in: 0...1).accessibilityLabel("음색")
+          Text(
+            feedback.settings.color < 0.4 ? "포근하게" : feedback.settings.color > 0.6 ? "선명하게" : "균형"
+          )
+          .foregroundStyle(.secondary)
+        }
+        GridRow {
+          Text("세기")
+          Slider(value: $feedback.settings.level, in: Preferences.levelRange).accessibilityLabel(
+            "세기")
+          Text(feedback.settings.level, format: .percent).monospacedDigit()
+        }
+        if feedback.settings.adaptive {
+          GridRow {
+            Text("감도")
+            Slider(value: $feedback.settings.sensitivity, in: 0.25...3).accessibilityLabel("감도")
+            Text(feedback.settings.sensitivity, format: .percent).monospacedDigit()
+          }
+        }
+      }
+      HStack {
+        Toggle("타건 강도 반영", isOn: $feedback.settings.adaptive)
+        Spacer()
+        Toggle("키를 뗄 때도 진동", isOn: $feedback.settings.release)
+      }
+      if feedback.settings.adaptive && feedback.settings.enabled {
+        if feedback.sensorError.isEmpty {
+          HStack {
+            Text("최근 타격")
+            ProgressView(value: feedback.measured ?? 0)
+            Text(feedback.measured.map { $0.formatted(.percent) } ?? "—").monospacedDigit().frame(
+              width: 48)
+          }.font(.caption).foregroundStyle(.secondary)
+        } else {
+          Text(feedback.sensorError).font(.caption)
+        }
+      }
+      Toggle(
+        "백그라운드에서 사용",
+        isOn: Binding(get: { feedback.settings.background }, set: feedback.chooseBackground))
+      Text(
+        feedback.message.isEmpty
+          ? (feedback.global ? "창을 닫아도 메뉴 막대에서 계속 실행됩니다." : "축을 클릭하거나 이 창에서 키를 눌러 보세요.")
+          : feedback.message
+      )
+      .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+    }.padding(24).frame(width: 480)
+  }
+}
