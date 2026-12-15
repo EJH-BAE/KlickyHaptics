@@ -2,7 +2,7 @@
   <img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/2b34836c-a096-40f9-bdf4-5715bbf29c79" />
 </p>
 
-<h1 align="center">KlickyHaptics</h1>efdef
+<h1 align="center">KlickyHaptics</h1>
 
 > 기본 타건음으로 치실 겁니까, 청축으로 치실 겁니까?
 
