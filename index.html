@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KlickyHaptics — 맥북에 더하는 기계식 키보드의 손맛</title>
+  <meta name="description" content="트랙패드의 햅틱으로 맥북 키보드에 24가지 타건감을 더하세요. 첫 타격부터 키를 뗄 때까지, 축마다 다르게.">
+  <meta property="og:image" content="https://ejh-bae.github.io/KlickyHaptics/keycap.png">
+  <link rel="icon" href="keycap.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="wrap">
+    <a class="brand" href="./"><img src="keycap.png" width="36" height="36" alt="">KlickyHaptics</a>
+    <nav aria-label="주 메뉴">
+      <a href="#switches">타건감</a>
+      <a href="#install">설치 방법</a>
+      <a href="https://github.com/EJH-BAE/KlickyHaptics">GitHub ↗</a>
+    </nav>
+  </header>
+  <main>
+    <section class="hero wrap">
+      <div class="copy">
+        <a class="release" href="https://github.com/EJH-BAE/KlickyHaptics/releases/tag/v1.1.0"><b>v1.1.0</b> 축별 세부 조절 추가 <span>›</span></a>
+        <h1>맥북 키보드에<br><em>기계식 손맛을.</em></h1>
+        <p>적축의 사뿐한 톡부터 청축의 또렷한 딸깍까지.<br>스피커 없이 트랙패드의 진동만으로 느껴보세요.</p>
+        <div class="actions">
+          <a class="download" href="https://github.com/EJH-BAE/KlickyHaptics/releases/latest/download/KlickyHaptics-arm64.zip">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3q0 2 2 2h12q2 0 2-2v-3"/></svg>
+            Mac용 다운로드</a>
+          <a id="watch" href="KlickyHaptics_promo.mp4"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M10 7.7 17 12l-7 4.3z" fill="currentColor"/></svg>영상 보기</a>
+        </div>
+        <small>Apple Silicon 맥북 · macOS 14 이상 · Force Touch 트랙패드</small>
+      </div>
+      <div class="art" aria-hidden="true">
+        <div class="rings"></div>
+        <img src="keycap.png" alt="" width="1024" height="1024" fetchpriority="high">
+      </div>
+    </section>
+    <section class="switches" id="switches">
+      <div class="wrap">
+        <span class="label">01 &nbsp;/&nbsp; SWITCHES</span>
+        <h2>24가지 축, 저마다 다른 리듬.</h2>
+        <div class="profiles">
+          <article>
+            <span class="key" aria-hidden="true">✚</span><h3>적축</h3>
+            <p>걸림 없이 사뿐한 <strong>톡.</strong><br>한 번에 가볍게 내려앉아요.</p>
+          </article>
+          <article>
+            <span class="key" aria-hidden="true">✚</span><h3>갈축</h3>
+            <p>손끝에 살짝 걸렸다가 <strong>도각.</strong><br>한 박자 뒤에 바닥이 울려요.</p>
+          </article>
+          <article>
+            <span class="key" aria-hidden="true">✚</span><h3>청축</h3>
+            <p>첫 클릭부터 또렷한 <strong>딸깍.</strong><br>두 번의 타격이 선명하게 갈려요.</p>
+          </article>
+        </div>
+        <div class="tuning">
+          <div>
+            <span class="label">02 &nbsp;/&nbsp; TUNING</span>
+            <h2>첫 타격부터<br>키를 뗄 때까지.</h2>
+            <p>첫 타격을 또렷하게, 스페이스바는 가볍게.<br>복귀음의 세기까지 축마다 따로 저장해요.</p>
+          </div>
+          <div class="panel" aria-label="청축 설정 예시">
+            <h3>청축 세부 조절 <small>설정 예시</small></h3>
+            <label>첫 타격 선명도 <output>80%</output><input type="range" aria-label="첫 타격 선명도 예시" value="80"></label>
+            <label>스페이스바 세기 <output>65%</output><input type="range" aria-label="스페이스바 세기 예시" value="65" max="150"></label>
+            <label>복귀음 세기 <output>100%</output><input type="range" aria-label="복귀음 세기 예시" value="100" max="300"></label>
+            <small>실제 진동은 Mac 앱에서 테스트할 수 있어요.</small>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="wrap install" id="install">
+      <span class="label">03 &nbsp;/&nbsp; INSTALL</span>
+      <h2>맥북에서 시작하기.</h2>
+      <ol>
+        <li>최신 ZIP의 압축을 풀고 KlickyHaptics를 응용 프로그램 폴더로 옮기세요.</li>
+        <li>앱에서 축을 고르고 ‘축별 세부 조절’에서 일반 키와 스페이스바를 테스트하세요.</li>
+        <li>다른 앱에서도 쓰려면 ‘백그라운드에서 사용’을 켜고 시스템 설정에서 입력 모니터링을 허용하세요. 창을 닫으면 메뉴 막대에만 남아요.</li>
+      </ol>
+      <p>입력한 글자는 저장하거나 전송하지 않아요. 키보드 자체의 소리는 그대로이며, 기종에 따라 진동이 다를 수 있어요. 현재 배포본은 자체 서명했으며 Apple 공증을 받지 않아 실행이 제한될 수 있어요.</p>
+      <a class="download" href="https://github.com/EJH-BAE/KlickyHaptics/releases/latest/download/KlickyHaptics-arm64.zip">최신 버전 다운로드 ↓</a>
+    </section>
+  </main>
+  <footer class="wrap"><span>KlickyHaptics</span><a href="https://github.com/EJH-BAE/KlickyHaptics/releases">업데이트 내역 ↗</a></footer>
+  <dialog aria-label="KlickyHaptics 소개 영상">
+    <form method="dialog"><button>닫기 ✕</button></form>
+    <video controls playsinline preload="none" src="KlickyHaptics_promo.mp4"></video>
+  </dialog>
+  <script>
+    const dialog = document.querySelector('dialog')
+    const video = dialog.querySelector('video')
+    document.querySelector('#watch').addEventListener('click', event => {
+      if (!dialog.showModal) return
+      event.preventDefault()
+      dialog.showModal()
+      video.play().catch(() => video.controls = true)
+    })
+    dialog.addEventListener('close', () => video.pause())
+    document.querySelectorAll('input').forEach(slider => {
+      slider.addEventListener('input', () => slider.previousElementSibling.value = slider.value + '%')
+    })
+  </script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+* { box-sizing: border-box }
+:root { --blue: #125bfa; --ink: #0b1a3e; --muted: #4d6180; --line: #dbe6fd }
+body { margin: 0; background: linear-gradient(125deg, white 12%, #eaf3ff 85%) no-repeat, white; background-size: 100% 920px; font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; letter-spacing: -.025em; color: var(--ink); word-break: keep-all }
+.wrap { width: min(1120px, 86%); margin: auto }
+a { color: inherit; text-decoration: none }
+a:hover { color: var(--blue) }
+header, footer, nav, .brand, .actions, .actions a, .release, .tuning, .hero { display: flex; align-items: center }
+header, footer, .hero, .tuning { justify-content: space-between }
+header { height: 88px; position: relative; z-index: 1 }
+.brand { gap: 10px; font-size: 21px; font-weight: 750; letter-spacing: -.045em }
+nav { gap: 36px; font-size: 15px; font-weight: 600 }
+main { overflow: hidden }
+.hero { min-height: clamp(570px, 47vw, 700px); padding: 48px 0 90px }
+.copy { z-index: 1 }
+.release { width: fit-content; font-weight: 600; gap: 9px; border: 1px solid #c6dbff; padding: 4px 12px 4px 4px; border-radius: 30px; color: #1349b8; font-size: 13px; background: #eef6ff }
+.release b { color: white; background: var(--blue); border-radius: 30px; padding: 1px 9px; letter-spacing: 0 }
+.release span { font-size: 20px; line-height: 1 }
+h1, h2, h3 { margin: 0; font-weight: 800; line-height: 1.16; letter-spacing: -.057em }
+h1 { margin: 24px 0 20px; font-size: clamp(50px, 5.5vw, 80px) }
+em { color: var(--blue); font-style: normal }
+p { margin: 0; color: var(--muted); font-size: clamp(16px, 1.45vw, 20px); line-height: 1.7 }
+.actions { margin: 34px 0 14px; gap: 28px }
+.actions a, .download { gap: 9px; font-weight: 680; font-size: 17px }
+.download { display: inline-block; padding: 15px 24px; color: white; background: var(--blue); border-radius: 14px; box-shadow: 0 6px 16px #165aff30, inset 0 1px 2px #ffffff60 }
+.download:hover { background: #034de1; color: white }
+small { font-size: 13px; color: #576b89; font-weight: 450 }
+.art { position: relative; width: 48%; aspect-ratio: 1; display: grid; place-items: center; isolation: isolate }
+.art::before, .art::after, .rings { content: ""; position: absolute; z-index: -1 }
+.art::before { inset: -18%; background: radial-gradient(#4885fe55 1px, transparent 1.5px) 0 0 / 18px 18px, radial-gradient(closest-side, #b0d5ff, transparent); mask-image: radial-gradient(closest-side, black 48%, transparent) }
+.art::after { bottom: 6%; background: #245aff4a; width: 61%; height: 7%; border-radius: 100%; filter: blur(18px) }
+.rings { inset: 60% -12% -14%; background: repeating-radial-gradient(ellipse closest-side, transparent 0 18%, #5485ec55 18.5%, transparent 19% 25%); mask-image: radial-gradient(ellipse closest-side, black 36%, transparent) }
+.art img { width: 82%; height: auto; transform: translateY(-7%); filter: drop-shadow(4px 18px 15px #225fff25) }
+.switches { padding: 96px 0; background: #f6f9ff; border-block: 1px solid var(--line) }
+.label { color: var(--blue); font-weight: 700; font-size: 13px; letter-spacing: .1em }
+h2 { font-size: clamp(32px, 3.6vw, 52px); margin: 14px 0 24px }
+.profiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin: 42px 0 90px }
+article, .panel { background: white; border: 1px solid var(--line); border-radius: 26px; padding: 36px; box-shadow: 0 12px 38px #10307108 }
+article { --switch: #ec4656 }
+article:nth-child(2) { --switch: #9e613e }
+article:nth-child(3) { --switch: var(--blue) }
+.key { display: grid; place-items: center; width: 52px; height: 48px; color: white; font-size: 24px; border-radius: 12px; background: var(--switch); box-shadow: inset 0 -4px 3px #00133336, inset 0 2px 4px #ffffff80, 0 0 0 6px color-mix(in srgb, var(--switch) 15%, white) }
+h3 { font-size: 25px; margin: 30px 0 10px }
+article p { font-size: 17px }
+strong { color: var(--switch) }
+.tuning { padding: 0 5%; gap: 40px }
+.panel { width: 47%; min-width: 330px; font-weight: 600 }
+.panel h3 { margin: 0 0 24px; font-size: 21px }
+.panel h3 small, output { float: right; letter-spacing: 0 }
+output { color: var(--blue); font-variant-numeric: tabular-nums }
+input { display: block; width: 100%; margin: 8px 0 20px; accent-color: var(--blue); cursor: pointer }
+.install { max-width: 710px; padding: 96px 0 }
+ol { list-style: decimal-leading-zero; padding-left: 26px; font-size: 18px }
+li { margin: 18px 0; padding-left: 10px }
+li::marker { color: var(--blue); font-weight: 700 }
+.install p { font-size: 15px; margin: 24px 0 30px }
+footer { border-top: 1px solid var(--line); padding: 30px 0; font-size: 14px; font-weight: 600 }
+dialog { background: #07102c; width: min(90vw, 960px); border: 0; border-radius: 18px; padding: 0 }
+dialog::backdrop { background: #040d24cf }
+form { text-align: right }
+button { color: white; background: none; cursor: pointer; border: none; padding: 14px 20px; font-size: 16px }
+video { width: 100%; max-height: 75vh; display: block }
+@media (max-width: 960px) {
+  .wrap { width: 90% }
+  .art { width: 43% }
+  .tuning { padding: 0 }
+  article, .panel { padding: 26px }
+  .profiles { gap: 12px }
+  article p { font-size: 15px }
+}
+@media (max-width: 760px) {
+  header { height: 68px }
+  .brand { font-size: 18px; gap: 5px }
+  .brand img { width: 30px; height: 30px }
+  nav { gap: 16px; font-size: 13px }
+  nav a:first-child { display: none }
+  .hero, .tuning { flex-direction: column; text-align: center }
+  .hero { padding: 14px 0 56px }
+  .art { order: -1; width: min(62vw, 285px); margin-bottom: 26px }
+  .release { margin: auto; font-size: 12px }
+  h1 { font-size: clamp(39px, 11.5vw, 58px); margin: 18px 0 }
+  .actions { justify-content: center; margin: 26px 0 10px; gap: 18px }
+  .actions a { font-size: 15px; gap: 6px }
+  .download { padding: 14px 18px }
+  small { font-size: 11px }
+  .profiles { grid-template-columns: 1fr; margin: 32px 0 64px }
+  article { padding-left: 100px; position: relative }
+  .key { position: absolute; left: 24px; top: 38% }
+  h3 { margin-top: 0; font-size: 21px }
+  h2 { font-size: 29px }
+  .switches, .install { padding: 60px 0 }
+  .panel { width: 100%; min-width: 0; text-align: left }
+  .copy p { font-size: min(4.1vw, 17px) }
+  ol { font-size: 16px }
+}
+@media (max-width: 370px) {
+  nav a:nth-child(2) { display: none }
+  .actions { gap: 10px }
+}

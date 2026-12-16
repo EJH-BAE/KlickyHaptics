@@ -127,4 +127,33 @@ let boosted = Preferences(level: 1.5)
 try boosted.save(to: store)
 let reloaded = try Preferences.load(from: store)
 assert(reloaded == boosted)
+var customized = Preferences(profile: .red, level: 0.5, release: true)
+assert(customized.tuning == Tuning())
+let baseSpace = customized.outputLevel(key: 49, up: false, force: 0.5)
+let baseReturn = customized.outputLevel(key: 0, up: true, force: 0.5)
+customized.tuning.space = 0.5
+customized.tuning.returnGain = 2
+customized.tuning.attack = 1
+assert(customized.outputLevel(key: 49, up: false, force: 0.5) == baseSpace * 0.5)
+assert(customized.outputLevel(key: 0, up: true, force: 0.5) == baseReturn * 2)
+customized.profile = .brown
+assert(customized.tuning == Tuning())
+customized.profile = .red
+try customized.save(to: store)
+let tuned = try Preferences.load(from: store)
+assert(tuned.tuning.attack == 1 && tuned == customized)
+for profile in Switch.allCases {
+  for key: UInt16 in [0, 12, 49, 36] {
+    let soft = profile.tones(key: key, up: false, color: 0, force: 0, attack: 0)
+    let crisp = profile.tones(key: key, up: false, color: 1, force: 1, attack: 1)
+    let neutral = profile.tones(key: key, up: false)[0].weight
+    assert(profile.tones(key: key, up: false, attack: 0)[0].weight < neutral)
+    assert(profile.tones(key: key, up: false, attack: 1)[0].weight > neutral)
+    assert(crisp[0].weight > soft[0].weight)
+    for tones in [soft, crisp] {
+      assert(tones.allSatisfy { $0.weight > 0 && $0.ms + $0.delay < 6.5 })
+      assert(abs(tones.reduce(0) { $0 + $1.weight } - 1) < 0.001)
+    }
+  }
+}
 print("Passed")

@@ -1,5 +1,11 @@
 import Foundation
 
+struct Tuning: Codable, Equatable {
+  var attack = 0.5
+  var space = 1.0
+  var returnGain = 1.0
+}
+
 struct Preferences: Codable, Equatable {
   static let levelRange = 0.05...1.5
 
@@ -11,15 +17,28 @@ struct Preferences: Codable, Equatable {
   var release = false
   var enabled = true
   var background = false
+  // Absent in settings saved by 1.0.
+  var adjustments: [String: Tuning]?
+
+  var tuning: Tuning {
+    get { adjustments?[profile.rawValue] ?? Tuning() }
+    set {
+      if adjustments == nil { adjustments = [:] }
+      adjustments?[profile.rawValue] = newValue
+    }
+  }
 
   func outputLevel(key: UInt16, up: Bool, force: Double) -> Double {
     let base = profile.gain(up: up, force: force, key: key)
-    guard level > 1 else { return base * level }
-
-    // Spread the remaining headroom across the slider, preserving force differences.
-    let maximum = min(base * Self.levelRange.upperBound, base + 0.95 * (1 - base))
-    let progress = (level - 1) / (Self.levelRange.upperBound - 1)
-    return base + (maximum - base) * progress
+    var output = base * level
+    if level > 1 {
+      let maximum = min(base * Self.levelRange.upperBound, base + 0.95 * (1 - base))
+      let progress = (level - 1) / (Self.levelRange.upperBound - 1)
+      output = base + (maximum - base) * progress
+    }
+    if key == 49 { output *= tuning.space }
+    if up { output *= tuning.returnGain }
+    return min(1, max(0, output))
   }
 
   private static let key = "typingSettings"

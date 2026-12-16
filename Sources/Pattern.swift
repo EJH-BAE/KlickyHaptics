@@ -136,7 +136,9 @@ enum Switch: String, CaseIterable, Codable {
     }
   }
 
-  func tones(key: UInt16, up: Bool, color: Double = 0.5, force: Double = 0.5) -> [Tone] {
+  func tones(key: UInt16, up: Bool, color: Double = 0.5, force: Double = 0.5, attack: Double = 0.5)
+    -> [Tone]
+  {
     let sound = switchForKey(key).voice
     let scale = Self.keyScale(key)
     let brightness = min(1, max(0, color)) - 0.5
@@ -144,7 +146,10 @@ enum Switch: String, CaseIterable, Codable {
     // The keycap changes the bottom-out pitch more than the switch click.
     let body = sound.body * scale * (1 + brightness * 0.13)
     let click = sound.click * (1 + (scale - 1) * 0.4) * (1 + brightness * 0.19)
-    let edge = sound.edge + brightness * 0.20 + impact * 0.08
+    // Shift weight between the initial impact and the lower bottom-out tone.
+    let natural = sound.edge + brightness * 0.20 + impact * 0.08
+    let bias = up ? 0 : (min(1, max(0, attack)) - 0.5) * 1.4
+    let edge = natural + bias * (bias > 0 ? 1 - natural : natural)
     let base = 1 - edge
     let gap = sound.gap
 
