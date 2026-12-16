@@ -29,7 +29,7 @@ small { font-size: 13px; color: #576b89; font-weight: 450 }
 .art::before { inset: -18%; background: radial-gradient(#4885fe55 1px, transparent 1.5px) 0 0 / 18px 18px, radial-gradient(closest-side, #b0d5ff, transparent); mask-image: radial-gradient(closest-side, black 48%, transparent) }
 .art::after { bottom: 6%; background: #245aff4a; width: 61%; height: 7%; border-radius: 100%; filter: blur(18px) }
 .rings { inset: 60% -12% -14%; background: repeating-radial-gradient(ellipse closest-side, transparent 0 18%, #5485ec55 18.5%, transparent 19% 25%); mask-image: radial-gradient(ellipse closest-side, black 36%, transparent) }
-.art img { width: 82%; height: auto; transform: translateY(-7%); filter: drop-shadow(4px 18px 15px #225fff25) }
+.art img { width: 74%; height: auto; transform: translateY(-7%) rotate(-9deg); filter: drop-shadow(4px 18px 15px #225fff25) }
 .switches { padding: 96px 0; background: #f6f9ff; border-block: 1px solid var(--line) }
 .label { color: var(--blue); font-weight: 700; font-size: 13px; letter-spacing: .1em }
 h2 { font-size: clamp(32px, 3.6vw, 52px); margin: 14px 0 24px }

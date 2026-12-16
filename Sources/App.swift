@@ -39,6 +39,10 @@ final class Feedback: ObservableObject {
     }
     updateSensor()
     if settings.background { setGlobal(true) }
+    NSWorkspace.shared.notificationCenter.addObserver(
+      self, selector: #selector(reconnect(_:)),
+      name: NSWorkspace.didActivateApplicationNotification,
+      object: nil)
     monitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .keyUp]) { [weak self] event in
       self?.handle(event.keyCode, up: event.type == .keyUp, repeated: event.isARepeat)
       if event.modifierFlags.contains(.command)
@@ -100,7 +104,7 @@ final class Feedback: ObservableObject {
     setGlobal(active, request: active)
   }
 
-  func reconnect() {
+  @objc func reconnect(_ notification: Notification) {
     if settings.background && !global && CGPreflightListenEventAccess() { setGlobal(true) }
   }
 
@@ -146,7 +150,11 @@ final class Feedback: ObservableObject {
 }
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
-  func applicationDidFinishLaunching(_ notification: Notification) {
+  func applicationWillFinishLaunching(_ notification: Notification) {
+    Updater.shared.start()
+    if let icon = Bundle.main.url(forResource: "KlickyHaptics", withExtension: "icns") {
+      NSApp.applicationIconImage = NSImage(contentsOf: icon)
+    }
     NotificationCenter.default.addObserver(
       self, selector: #selector(windowClosing),
       name: NSWindow.willCloseNotification, object: nil)
@@ -166,15 +174,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
   @Environment(\.openWindow) private var openWindow
   @StateObject private var feedback = Feedback()
+  @ObservedObject private var updater = Updater.shared
   var body: some Scene {
     let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
     Window("KlickyHaptics " + version, id: "main") {
-      Panel(feedback: feedback)
+      Panel(feedback: feedback, updater: updater)
         .onAppear { NSApp.setActivationPolicy(.regular) }
         .onReceive(
           NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)
-        ) { _ in
-          feedback.reconnect()
+        ) { notification in
+          feedback.reconnect(notification)
         }
     }.windowResizability(.contentSize)
     MenuBarExtra {
@@ -196,6 +205,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
           }
         }
       }
+      Divider()
+      Button(updater.title) { updater.check() }.disabled(updater.busy)
+      Toggle("자동 업데이트 확인 및 알림", isOn: $updater.automatic)
       Divider()
       Button("설정 열기…") {
         NSApp.setActivationPolicy(.regular)
@@ -252,6 +264,7 @@ extension Switch {
 
 struct Panel: View {
   @ObservedObject var feedback: Feedback
+  @ObservedObject var updater: Updater
   var body: some View {
     VStack(alignment: .leading, spacing: 20) {
       HStack {
@@ -353,6 +366,11 @@ struct Panel: View {
         Spacer()
         Button("축별 세부 조절…") { feedback.tuningOpen = true }
           .popover(isPresented: $feedback.tuningOpen) { TuningPanel(feedback: feedback) }
+      }
+      HStack {
+        Toggle("자동 업데이트 확인 및 알림", isOn: $updater.automatic)
+        Spacer()
+        Button(updater.title) { updater.check() }.disabled(updater.busy)
       }
       Text(
         feedback.message.isEmpty
