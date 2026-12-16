@@ -13,7 +13,7 @@
 
 ## 시작하기
 
-1. [Apple Silicon용 최신 ZIP](https://github.com/EJH-BAE/KlickyHaptics/releases/latest/download/KlickyHaptics-arm64.zip)을 받아 압축을 풀고 KlickyHaptics.app을 응용 프로그램 폴더로 옮깁니다.
+1. [Apple Silicon용 최신 DMG](https://github.com/EJH-BAE/KlickyHaptics/releases/latest/download/KlickyHaptics-arm64.dmg)를 열고 KlickyHaptics.app을 Applications 폴더로 드래그합니다. 복사가 끝나면 디스크를 추출하고 응용 프로그램에서 앱을 엽니다.
 2. 설정 창에서 적축, 갈축, 청축을 번갈아 선택하고 같은 문장을 입력해 보세요. 적축은 동시에 내려앉고 갈축은 가벼운 걸림 뒤에 바닥음이 납니다. 청축은 첫 클릭이 더 강하고 두 소리 사이가 깁니다.
 3. 다른 앱에서 쓰려면 **백그라운드에서 사용**을 켜고 시스템 설정 → 개인정보 보호 및 보안 → 입력 모니터링에서 KlickyHaptics를 허용합니다. 창을 닫으면 Dock에서 사라지고 메뉴 막대에서 설정을 바꾸거나 앱을 종료할 수 있습니다.
 
@@ -35,11 +35,11 @@ swiftc Sources/Updates.swift Tests/UpdateTests.swift -o /tmp/klicky-updates
 sh build.sh
 ```
 
-빌드하면 현재 폴더에 앱과 `KlickyHaptics-arm64.zip`이 생성됩니다. 사이트의 최신 버전 링크가 작동하도록 릴리스에 이 이름으로 ZIP을 첨부하세요.
+빌드하면 현재 폴더에 앱과 설치용 `KlickyHaptics-arm64.dmg`, 앱 업데이트용 `KlickyHaptics-arm64.zip`이 생성됩니다. DMG를 읽기 전용으로 열어 앱 서명과 ZIP 원본의 일치 여부를 검사합니다. 릴리스에 두 파일을 이 이름 그대로 첨부하세요.
 
 ## 업데이트와 입력 모니터링
 
-v1.1.0 이하에서는 앱을 종료하고 최신 ZIP을 직접 내려받아 기존 위치에 한 번 교체하세요. v1.2.0부터는 설정 창이나 메뉴 막대에서 **업데이트 확인**을 누르면 됩니다.
+v1.1.0 이하에서는 앱을 종료하고 최신 DMG를 열어 기존 위치의 앱을 한 번 교체하세요. v1.2.0부터는 설정 창이나 메뉴 막대에서 **업데이트 확인**을 누르면 됩니다.
 
 **자동 업데이트 확인 및 알림**은 기본으로 켜져 있습니다. 앱 실행 시와 실행 중 12시간마다 GitHub에서 최신 정식 릴리스를 확인합니다. 새 버전이 있을 때 macOS 알림을 허용하면 버전당 한 번 안내합니다. 알림을 끄더라도 앱에서 직접 확인할 수 있습니다. GitHub 요청에 키 입력이나 설정은 포함하지 않습니다.
 

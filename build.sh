@@ -53,3 +53,18 @@ if xattr KlickyHaptics.app | grep -qx com.apple.FinderInfo; then
   xattr -d com.apple.FinderInfo KlickyHaptics.app
 fi
 codesign --verify KlickyHaptics.app
+
+# Package the exact signed bundle from the updater ZIP for manual installation.
+installer="$stage/installer"
+ditto -x -k KlickyHaptics-arm64.zip "$installer"
+ln -s /Applications "$installer/Applications"
+cp "$installer/KlickyHaptics.app/Contents/Resources/KlickyHaptics.icns" "$installer/.VolumeIcon.icns"
+SetFile -a C "$installer"
+image="$stage/KlickyHaptics-arm64.dmg"
+if diskutil image create from --help >/dev/null 2>&1; then
+  diskutil image create from --volumeName KlickyHaptics --format UDZO "$installer" "$image"
+else
+  hdiutil create -volname KlickyHaptics -srcfolder "$installer" -format UDZO "$image"
+fi
+sh Tests/dmg.sh "$image" "$installer/KlickyHaptics.app"
+mv "$image" KlickyHaptics-arm64.dmg
