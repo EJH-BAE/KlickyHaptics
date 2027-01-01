@@ -1,0 +1,376 @@
+* { box-sizing: border-box }
+:root {
+  --ink: #0b1831; --blue: #1266ee; --muted: #506381; --line: #d9e3f2;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+[hidden] { display: none !important }
+body {
+  margin: 0; background: #fff; color: var(--ink); word-break: keep-all;
+  font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+  letter-spacing: -.025em; -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none }
+a:hover { color: var(--blue) }
+button, select, input, summary { cursor: pointer; font: inherit; color: inherit; letter-spacing: inherit }
+button { border: 0; background: none; padding: 0; touch-action: manipulation }
+:focus-visible { outline: 3px solid #1873ff; outline-offset: 5px }
+h1, h2, h3 { margin: 0; line-height: 1.16; font-weight: 800; letter-spacing: -.058em }
+h1 { margin: 24px 0; font-size: clamp(45px, 5.65vw, 84px) }
+h2 { font-size: clamp(34px, 4vw, 60px); margin: 14px 0 20px }
+h3 { font-size: 22px }
+em { color: var(--blue); font-style: normal }
+p { margin: 0; color: var(--muted); font-size: clamp(16px, 1.44vw, 21px); line-height: 1.65 }
+small { color: var(--muted); display: block; font-size: 13px }
+.wrap { width: min(1180px, 86%); margin-inline: auto }
+header, nav, footer, .brand, .stage, .release, .actions, .actions a, .readout {
+  display: flex; align-items: center;
+}
+header, footer, .stage, .readout { justify-content: space-between }
+header { position: absolute; inset: 0 0 auto; height: 90px; z-index: 3 }
+.brand { gap: 7px; font-size: 21px; font-weight: 750; letter-spacing: -.045em }
+header img { width: 45px; height: 45px }
+nav { gap: 36px; font-size: 15px; font-weight: 620 }
+.label, .scroll { font: 600 12px/1.4 var(--mono); letter-spacing: .09em; color: var(--blue) }
+
+/* The stage stays still while the switch opens. No scroll events are cancelled. */
+.scene { background: #f5f9ff }
+.hero {
+  position: sticky; top: 0; display: grid; align-items: center; min-height: max(100svh, 630px);
+  padding: 84px 0 58px; overflow: hidden;
+  background: radial-gradient(ellipse at 82% 64%, #c7e1ff 0%, #e4f0ff 29%, transparent 61%),
+    linear-gradient(118deg, #fff 15%, #f0f6ff);
+}
+.stage { position: relative }
+.narrative { width: 52%; position: relative; z-index: 1 }
+.release { gap: 10px; width: fit-content; font-size: 14px; font-weight: 600; color: var(--muted) }
+.release b {
+  color: #0757d1; background: #deecff; font: 650 13px/1.3 var(--mono); padding: 4px 9px;
+  border-radius: 6px; letter-spacing: 0;
+}
+.release span { margin-left: -6px }
+.actions { gap: 28px; margin: 34px 0 16px }
+.actions a, .download { gap: 9px; font-weight: 680; font-size: 17px }
+.download {
+  display: inline-block; padding: 15px 24px; color: white; background: var(--blue); border-radius: 15px;
+  box-shadow: 0 7px 16px #165aff25, inset 0 1px 2px #ffffff70;
+  transition: transform .22s, background-color .22s;
+}
+.download:hover { color: white; background: #004fcc; transform: translateY(-2px) }
+.download:active { transform: scale(.97) }
+.story { position: absolute; inset: 50% 0 auto; translate: 0 -50% }
+.story h2 { font-size: clamp(38px, 4.8vw, 70px) }
+.story ol { list-style: none; padding: 0; margin: 24px 0 }
+.story li { display: flex; align-items: center; gap: 18px; padding: 8px 0; color: var(--muted) }
+.story li::before {
+  content: ''; width: 7px; height: 7px; border-radius: 50%; background: #bbccde;
+  box-shadow: 0 0 0 5px #ddeafe; margin: 0 0 0 5px;
+}
+.story b { color: var(--ink); font-size: 1.12em }
+.story .active::before { background: var(--blue); box-shadow: 0 0 0 5px #c6dfff }
+.story .active b, .story a { color: var(--blue); font-weight: 750 }
+.art {
+  width: min(48vw, 680px, 76svh); flex: none; margin-right: -3vw;
+  position: relative; text-align: center; isolation: isolate;
+}
+.object { display: block; position: relative; aspect-ratio: 1; width: 100%; user-select: none; -webkit-user-select: none }
+.tap {
+  position: absolute; bottom: 0; left: 50%; translate: -50% 0; white-space: nowrap;
+  display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: var(--muted);
+}
+.object:disabled .tap { display: none }
+.object:hover .tap, .object[data-hit] .tap { color: var(--blue) }
+.object::before {
+  content: ''; position: absolute; bottom: 4%; left: 21%; width: 60%; height: 11%;
+  background: radial-gradient(closest-side, #14459350, #246de31c 63%, transparent);
+  border-radius: 50%; filter: blur(12px); z-index: -1;
+}
+.object img {
+  position: absolute; inset: 9%; width: 82%; height: 82%; pointer-events: none;
+  filter: drop-shadow(0 24px 20px #0947a330); transform-style: preserve-3d;
+}
+#model { display: block; width: 100%; height: 100%; pointer-events: none }
+.scroll { position: absolute; bottom: 24px; left: 50%; translate: -50% 0; display: flex; align-items: center; gap: 9px; color: #536785; font-size: 11px }
+@media (prefers-reduced-motion: no-preference) and (min-height: 568px),
+  (prefers-reduced-motion: no-preference) and (min-width: 761px) and (min-height: 500px) {
+  .scene.interactive { height: 216svh }
+  .story { animation: enter .32s ease-out }
+  @keyframes enter { from { opacity: .35; transform: translateY(18px) } }
+  .scroll svg { animation: nudge 1.7s ease-in-out 3 }
+  @keyframes nudge { 50% { transform: translateY(4px) } }
+}
+
+/* Tactile keycaps and the shared 9 ms plot. */
+.switches, .studio, .install { padding-block: clamp(80px, 9vw, 145px) }
+.lab, .comparison, .install { display: grid; align-items: center; gap: clamp(34px, 6vw, 104px) }
+.lab { grid-template-columns: minmax(0, 1.95fr) minmax(265px, 1fr); margin-top: 46px; --accent: #97512a }
+.instrument {
+  padding: clamp(18px, 2.5vw, 38px); border-radius: 30px; border: 1px solid var(--line);
+  background: linear-gradient(156deg, #fcfdff, #edf3fd); box-shadow: 0 18px 48px #143e8212;
+}
+.readout { gap: 8px }
+.readout > span { font: 12px var(--mono); color: var(--muted) }
+.plot {
+  position: relative; margin: 18px 0; overflow: hidden; color: var(--accent);
+  background: linear-gradient(transparent calc(50% - .5px), #94aacf70 50%, transparent calc(50% + .5px)),
+    repeating-linear-gradient(90deg, #8da0c22e 0 1px, transparent 1px calc(100% / 9)),
+    repeating-linear-gradient(0deg, #8da0c220 0 1px, transparent 1px 25%);
+}
+.plot svg { width: 100%; height: clamp(90px, 8.6vw, 126px); display: block }
+.plot path { stroke: currentColor; stroke-width: 2.5; fill: none; stroke-linejoin: round; vector-effect: non-scaling-stroke }
+.plot::after {
+  position: absolute; content: ''; inset: 0 auto 0 0; width: 10%;
+  background: linear-gradient(90deg, transparent, currentColor); opacity: 0;
+}
+.plot.sweep::after { animation: scan .4s ease-out }
+@keyframes scan { from { opacity: .3; transform: translateX(-100%) } to { opacity: 0; transform: translateX(950%) } }
+#keyboard {
+  display: grid; gap: 8px; margin: 26px 0 18px; padding: clamp(8px, 1.05vw, 18px) 12px 18px;
+  border-radius: 18px; background: linear-gradient(#c6d0df, #d5dfed);
+  box-shadow: inset 0 2px 5px #56688858, 0 1px white;
+}
+#keyboard > div { display: flex; gap: clamp(3px, .48vw, 8px); justify-content: center }
+#keyboard button {
+  width: 10%; max-width: 9%; height: clamp(33px, 3.65vw, 55px); border-radius: 9px;
+  background: linear-gradient(#fff,#f8faff); font: 550 clamp(12px, 1.1vw, 17px) var(--mono);
+  box-shadow: 0 3px #bdc8d8, 0 4px #8595ad, 0 5px 5px #2c436042;
+  transition: transform .09s, box-shadow .09s;
+}
+#keyboard [data-code="Space"] { max-width: none; width: 52% }
+#keyboard [data-code="KeyK"] { background: var(--accent); color: white }
+#keyboard button:hover { color: var(--accent); background: #eff6ff }
+#keyboard button:active, #keyboard button.hit {
+  background: var(--accent); color: white; transform: translateY(4px); box-shadow: inset 0 2px 5px #0003;
+}
+.panel label { display: block; font-weight: 650; font-size: 16px }
+.panel select {
+  display: block; margin: 10px 0; width: 100%; font-size: 18px; font-weight: 650; appearance: none;
+  padding: 10px 36px 10px 14px; border: 1px solid var(--line); border-radius: 12px;
+  background: linear-gradient(45deg, transparent 49%, var(--muted) 50%) right 20px center / 6px 6px no-repeat,
+    linear-gradient(-45deg, transparent 49%, var(--muted) 50%) right 14px center / 6px 6px no-repeat #f4f8ff;
+}
+.panel p { font-size: 15px; margin-bottom: 22px }
+output { float: right; color: var(--accent); font: 600 15px var(--mono) }
+input[type=range] { display: block; margin: 9px 0 19px; width: 100%; height: 18px; accent-color: var(--accent) }
+#reset { font-size: 14px; font-weight: 600; color: var(--muted); padding: 6px 0 }
+#reset:hover { color: var(--blue) }
+
+/* Pro comparison, installation and media. */
+.studio {
+  --accent: #83f6d5; --muted: #c1cee5;
+  color: #fff; background: radial-gradient(ellipse at 85% 90%, #153c78, transparent 64%), #08162e;
+}
+.studio .label, .studio em { color: var(--accent) }
+.comparison, .install { grid-template-columns: minmax(0, .83fr) minmax(0, 1fr) }
+.terms { margin-top: 32px; font-size: 15px }
+.terms strong { display: block; margin-bottom: 8px; font-size: 16px; color: #fff }
+.scope { padding: clamp(22px, 2.6vw, 40px); border: 1px solid #ffffff36; background: #071529a3; border-radius: 28px }
+.skip { position: absolute; top: -100px; z-index: 10; background: white; padding: 12px }
+.skip:focus { top: 10px; left: 10px }
+#reference { stroke: #475569; stroke-dasharray: 5 5; opacity: .8 }
+#pin { font-weight: 650; font-size: 14px; margin-top: 10px; text-decoration: underline }
+#pro-switch { color: #10233b; background: white; border-radius: 8px; margin: 0 0 20px 10px; padding: 5px }
+.scope :focus-visible { outline-color: var(--accent) }
+.scope .plot { margin-top: 28px }
+.scope path { filter: drop-shadow(0 0 5px #2df7bc61) }
+.scope p { color: #eef6ff; font-size: 16px; margin-top: 22px }
+.scope small { margin-top: 18px }
+.scope button { border: 1px solid #ffffff36; font-size: 15px; border-radius: 12px; padding-block: 11px; transition: .2s }
+#compare { font-size: 13px; color: var(--accent); padding: 8px 12px; font-weight: 650 }
+.modes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 24px }
+.scope button:hover { background: #ffffff14 }
+.scope button[aria-pressed=true], #compare[aria-pressed=true] { background: var(--accent); border-color: transparent; font-weight: 700; color: #0b2140 }
+.install { align-items: start }
+.install .download { margin-top: 16px }
+details, footer { border-top: 1px solid var(--line) }
+details:last-child { border-bottom: 1px solid var(--line) }
+summary { display: flex; justify-content: space-between; font-size: 20px; font-weight: 670; padding: 20px 0; list-style: none }
+summary::-webkit-details-marker { display: none }
+summary::after { content: '+'; font-size: 23px; line-height: 1.3; color: var(--blue) }
+details[open] summary::after { content: '−' }
+details p { font-size: 17px; padding-bottom: 20px }
+details small { margin: -8px 0 20px }
+footer { padding: 26px 0; color: var(--muted); font-size: 14px }
+footer .brand { font-size: 17px }
+dialog { padding: 0; color: white; background: #09162a; border: 0; border-radius: 18px; width: min(960px, 94vw) }
+dialog::backdrop { background: #051022cc; backdrop-filter: blur(10px) }
+#intro-video form { text-align: right }
+#intro-video button { padding: 11px 18px }
+video { display: block; width: 100%; max-height: 78svh }
+
+/* Keep the install steps in view while the browser handles the DMG. */
+html:has(#install-guide[open]) { overflow: hidden }
+#show-guide, .install small a, #install-guide a {
+  color: #0757d1; font-weight: 640; text-underline-offset: 3px;
+}
+#show-guide { display: block; font-size: 15px; padding: 12px 0 }
+#show-guide:hover, .install small a, #install-guide a:hover { text-decoration: underline }
+#install-guide {
+  --gutter: clamp(18px, 5vw, 32px);
+  width: min(560px, 94vw); max-width: none; max-height: calc(100dvh - 28px);
+  color: var(--ink); background: white; border-radius: 24px; overscroll-behavior: contain;
+  box-shadow: 0 30px 100px #00133140; overflow-wrap: anywhere;
+}
+.guide-head, .guide-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 16px var(--gutter); background: white;
+}
+.guide-head { position: sticky; top: 0; z-index: 1; padding-right: 16px }
+.guide-head h2 { font-size: clamp(20px, 4.8vw, 25px); margin: 0 }
+.guide-head button {
+  display: grid; place-items: center; width: 38px; height: 38px; flex: none;
+  border-radius: 50%; background: #eff4fb; color: var(--muted);
+}
+.guide-head button:hover { background: #e2ecfc; color: var(--ink) }
+.guide-transfer {
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  padding: 12px 0 16px; background: linear-gradient(115deg, #f5faff, #e5f0ff);
+}
+.guide-transfer span { display: grid; justify-items: center; font-size: 13px; font-weight: 600 }
+.guide-transfer span > * { filter: drop-shadow(0 4px 5px #124ea421) }
+.guide-transfer > svg { width: min(16vw, 96px); color: var(--blue); margin-bottom: 20px }
+#install-guide ol { padding: 0 var(--gutter); margin: 22px 0; list-style: none }
+#install-guide li { position: relative; padding-left: 40px }
+#install-guide li + li { margin-top: 18px }
+#install-guide li::before {
+  content: counter(list-item); position: absolute; left: 0; top: 1px; width: 26px;
+  text-align: center; font: 650 14px/25px var(--mono); color: #0757d1;
+  background: #f4f8ff; border: 1px solid #cedef5; border-radius: 7px; box-shadow: 0 2px #c9dcf7;
+}
+#install-guide strong { font-size: 17px }
+#install-guide p { font-size: 15px; line-height: 1.53; margin-top: 3px }
+#install-guide b { color: var(--ink) }
+#install-guide .guide-path { font-weight: 670; color: #0757d1; margin: 8px 0 }
+.guide-path span { padding: 0 2px }
+#install-guide small { margin-top: 7px; line-height: 1.5 }
+#install-guide small a { white-space: nowrap }
+.guide-foot { border-top: 1px solid var(--line); font-size: 15px }
+.guide-foot a { padding: 9px 0 }
+.guide-foot button { padding: 9px 32px; background: var(--blue); color: white; border-radius: 11px; font-weight: 650 }
+.guide-foot button:hover { background: #004fcc }
+@media (max-width: 480px), (max-height: 700px) {
+  .guide-head, .guide-foot { padding-block: 10px }
+  .guide-transfer { padding: 6px 0 10px }
+  .guide-transfer span > * { width: 56px; height: 56px }
+  #install-guide ol { margin: 15px 0 }
+  #install-guide li { padding-left: 34px }
+  #install-guide li + li { margin-top: 12px }
+  #install-guide p { font-size: 14px }
+}
+
+@media (max-width: 1050px) {
+  .wrap { width: 90% }
+  nav { gap: 24px }
+  .actions { gap: 18px }
+  .actions a, .download { font-size: 15px }
+  .download { padding: 13px 18px }
+  .intro small { font-size: 12px }
+  .lab { gap: 4vw }
+  .comparison { gap: 32px }
+  .comparison h2 { font-size: 3.8vw }
+  .scope { padding: 22px }
+  .scope button { font-size: 14px }
+  #keyboard button { border-radius: 6px }
+}
+@media (max-width: 900px) {
+  .lab, .comparison { grid-template-columns: 1fr }
+  .panel { display: grid; gap: 0 24px; grid-template-columns: 1fr 1fr }
+  .panel > :nth-child(-n + 3), #reset { grid-column: 1 }
+  .panel > label:not(:first-child) { grid-column: 2; grid-row: 1 / span 2 }
+  .panel > label:nth-of-type(3) { grid-row: 3 }
+  .panel > label:nth-of-type(4) { grid-row: 4 }
+  #reset { justify-self: start; align-self: start }
+  #keyboard button { height: 5.5vw; font-size: 15px }
+  .comparison h2 { font-size: 38px }
+  .story li { gap: 11px; font-size: 15px }
+}
+@media (max-width: 760px) {
+  header { height: 64px }
+  header img { width: 34px; height: 34px }
+  .brand { gap: 3px; font-size: 17px }
+  nav { gap: 16px; font-size: 14px }
+  nav a:last-child { display: none }
+  .hero { padding: 58px 0 42px; text-align: center; min-height: max(100svh, 630px) }
+  .stage { flex-direction: column; gap: clamp(16px, 3.2svh, 36px) }
+  .art { order: -1; width: min(86vw, 41svh, 400px); margin-right: 0 }
+  .narrative { width: 100% }
+  .release { display: none }
+  h1 { font-size: clamp(36px, min(11.5vw, 6.5svh), 60px); margin: 0 0 16px }
+  .intro p { font-size: min(4.15vw, 18px) }
+  .actions { margin: 23px 0 12px; justify-content: center; gap: 22px }
+  .intro small { font-size: min(3.1vw, 12px) }
+  .story h2 { font-size: clamp(33px, 9.5vw, 50px); margin: 8px 0 }
+  .story ol { margin: 14px auto; width: fit-content; text-align: left }
+  .story li { font-size: min(3.6vw, 16px); padding-block: 5px }
+  .story a { font-size: 14px }
+  .scroll { bottom: 16px; font-size: 10px }
+  .scroll svg { width: 11px; height: 14px }
+  .label { font-size: 11px }
+  .switches, .studio, .install { padding-block: 66px }
+  .switches h2 { font-size: min(7.2vw, 38px); margin-bottom: 12px }
+  .lab { margin-top: 28px; gap: 28px }
+  .install { grid-template-columns: 1fr; gap: 32px }
+  .install .download { margin-top: 5px }
+  summary { font-size: 18px }
+  details p { font-size: 16px }
+  .instrument, .scope { padding: 18px; border-radius: 21px }
+  .instrument small { font-size: 12px }
+  .panel { display: block; padding-inline: 6px }
+  #keyboard { padding: 10px 7px 14px; margin-block: 20px 16px; gap: 7px; border-radius: 12px }
+  #keyboard button { height: max(34px, 7vw); font-size: 13px }
+  .modes { gap: 6px }
+  .modes button { font-size: 13px; border-radius: 9px }
+  h3 { font-size: 19px }
+}
+@media (max-width: 400px) {
+  nav { gap: 12px; font-size: 13px }
+  .actions { gap: 15px }
+  .actions a { gap: 5px; font-size: 14px }
+  .download { padding: 12px 15px }
+  .readout > span { font-size: 10px }
+  .readout { font-size: 14px }
+  .comparison h2 { font-size: 33px }
+  .scope p { font-size: 15px }
+  #compare { padding: 7px 9px }
+  .instrument, .scope { padding: 14px }
+  .modes { grid-template-columns: repeat(2, 1fr) }
+  footer, footer .brand { font-size: 13px }
+}
+@media (max-width: 354px) {
+  nav a:nth-child(3) { display: none }
+}
+@media (max-height: 710px) and (max-width: 760px) {
+  .art { width: min(73vw, 34svh, 265px) }
+  .stage { gap: 16px }
+  h1 { margin-bottom: 10px }
+  .actions { margin: 16px 0 10px }
+}
+@media (min-height: 500px) and (max-height: 629px) {
+  .hero { min-height: 100svh }
+  .scroll { bottom: 10px }
+}
+@media (min-width: 761px) and (max-height: 629px) {
+  header { height: 64px }
+  .hero { padding: 62px 0 34px }
+  h1, .story h2 { font-size: min(5.65vw, 10svh); margin-block: 14px }
+  .intro p { font-size: 16px }
+  .actions { margin: 18px 0 10px }
+  .story ol { margin-block: 16px }
+}
+@media (max-height: 499px), (max-width: 760px) and (max-height: 567px) {
+  .hero { position: relative }
+  .scroll { display: none }
+}
+@media (prefers-color-scheme: dark) {
+  :root { --ink: #eef6ff; --muted: #b6c8e0; --blue: #87bdff; --line: #384e6c }
+  body, .scene { background: #0b162a }
+  .hero { background: radial-gradient(ellipse at 82% 64%, #234c83, #0b162a 68%) }
+  .download { background: #125ac9 }
+  .instrument, #install-guide, .skip, .panel select {
+    --ink: #0b1831; --muted: #506381; --blue: #1266ee; color: var(--ink);
+  }
+  .panel output { color: var(--blue) }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important }
+  .scroll { display: none }
+}
