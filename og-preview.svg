@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="76" y1="50" x2="1097" y2="610" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F8FBFF"/>
+      <stop offset=".54" stop-color="#E9F2FF"/>
+      <stop offset="1" stop-color="#D9E8FB"/>
+    </linearGradient>
+    <linearGradient id="key" x1="737" y1="185" x2="1017" y2="450" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF"/>
+      <stop offset="1" stop-color="#C9D8EB"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="705" y1="223" x2="1009" y2="486" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#4DA3FF"/>
+      <stop offset="1" stop-color="#075EE2"/>
+    </linearGradient>
+    <filter id="shadow" x="642" y="130" width="500" height="470" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="25"/>
+    </filter>
+  </defs>
+  <path fill="url(#bg)" d="M0 0h1200v630H0z"/>
+  <circle cx="1000" cy="116" r="290" fill="#A8D0FF" fill-opacity=".26"/>
+  <circle cx="743" cy="576" r="325" fill="#B3D5FF" fill-opacity=".25"/>
+  <rect x="98" y="81" width="54" height="54" rx="14" fill="#0766F5"/>
+  <rect x="111" y="92" width="28" height="32" rx="6" fill="#fff" fill-opacity=".95"/>
+  <path d="M121 97h8v7h7v8h-7v7h-8v-7h-7v-8h7z" fill="#0766F5"/>
+  <text x="171" y="119" fill="#122746" font-family="-apple-system,BlinkMacSystemFont,Arial,sans-serif" font-size="31" font-weight="700" letter-spacing="-1">KlickyHaptics</text>
+  <text x="98" y="254" fill="#0B1831" font-family="-apple-system,BlinkMacSystemFont,Arial,sans-serif" font-size="58" font-weight="750" letter-spacing="-2.7">트랙패드 진동으로</text>
+  <text x="98" y="328" fill="#0866FF" font-family="-apple-system,BlinkMacSystemFont,Arial,sans-serif" font-size="58" font-weight="750" letter-spacing="-2.7">느끼는 24가지 타건감.</text>
+  <text x="102" y="390" fill="#465B79" font-family="-apple-system,BlinkMacSystemFont,Arial,sans-serif" font-size="25">스피커 없이, 입력 기록 없이. 손끝의 햅틱으로.</text>
+  <rect x="686" y="440" width="425" height="34" rx="15" fill="#315379" fill-opacity=".18" filter="url(#shadow)"/>
+  <g transform="rotate(-12 875 323)">
+    <rect x="722" y="196" width="308" height="273" rx="48" fill="#A9BBD2" fill-opacity=".6"/>
+    <rect x="730" y="182" width="308" height="273" rx="48" fill="url(#key)" stroke="#A8B9CE" stroke-width="3"/>
+    <rect x="765" y="217" width="238" height="203" rx="34" fill="url(#blue)"/>
+    <path d="M790 314c26-71 45 70 70 0s43 52 67 0 41 45 65 0" stroke="#E8F7FF" stroke-linecap="round" stroke-width="8"/>
+    <path d="M811 254h146" stroke="#D4EBFF" stroke-opacity=".62" stroke-linecap="round" stroke-width="7"/>
+  </g>
+  <g fill="none" stroke="#0866FF" stroke-opacity=".47">
+    <circle cx="1030" cy="472" r="29" stroke-width="3"/>
+    <circle cx="1030" cy="472" r="57" stroke-width="2"/>
+    <circle cx="1030" cy="472" r="89" stroke-width="2"/>
+  </g>
+  <rect x="98" y="464" width="218" height="48" rx="24" fill="#075EE2"/>
+  <text x="207" y="495" text-anchor="middle" fill="#fff" font-family="-apple-system,BlinkMacSystemFont,Arial,sans-serif" font-size="18" font-weight="700">macOS 햅틱 앱</text>
+</svg>

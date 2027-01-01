@@ -2,7 +2,7 @@
 
 맥북 내장 트랙패드의 진동으로 키를 누르고 뗄 때의 감각을 바꾸는 macOS 메뉴 막대 앱입니다. 스피커 없이 24가지 축을 무료로 사용할 수 있습니다.
 
-**[v1.4.0 DMG 다운로드](https://github.com/EJH-BAE/KlickyHaptics/releases/download/v1.4.0/KlickyHaptics-arm64.dmg)** · [설치 안내와 타건 체험](https://ejh-bae.github.io/KlickyHaptics/) · [SHA-256 확인](https://github.com/EJH-BAE/KlickyHaptics/releases/download/v1.4.0/SHA256SUMS)
+**[v1.4.0 DMG 다운로드](https://github.com/EJH-BAE/KlickyHaptics/releases/download/v1.4.0/KlickyHaptics-arm64.dmg)** · [설치 안내와 타건 체험](index.html) · [SHA-256 확인](https://github.com/EJH-BAE/KlickyHaptics/releases/download/v1.4.0/SHA256SUMS)
 
 ## 설치
 
@@ -20,6 +20,6 @@ Apple Silicon 맥북, 내장 Force Touch 트랙패드와 macOS 14 이상이 필�
 
 ## 공개 범위
 
-KlickyHaptics는 클로즈드 소스 앱입니다. 이 저장소는 제품 사이트와 [설치 파일 및 변경 내역](https://github.com/EJH-BAE/KlickyHaptics/releases)을 제공합니다. GitHub의 자동 생성 소스 압축 파일에는 사이트와 문서만 들어 있습니다.
+KlickyHaptics는 클로즈드 소스 앱입니다. 이 저장소는 Cloudflare Pages에서 배포하는 정적 제품 사이트와 [설치 파일 및 변경 내역](https://github.com/EJH-BAE/KlickyHaptics/releases)을 제공합니다. GitHub의 자동 생성 소스 압축 파일에는 사이트와 문서만 들어 있습니다.
 
 © EJH-BAE. [제3자 소프트웨어 고지](ThirdPartyNotices.txt)

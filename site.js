@@ -4,23 +4,86 @@ const find = selector => document.querySelector(selector)
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const tau = 2 * Math.PI
 
+function waveKey(index, tag) {
+  const key = document.createElement(tag)
+  key.style.setProperty('--tone', profiles[index][7])
+  key.innerHTML = '<span></span><svg viewBox="0 0 450 100" preserveAspectRatio="none" aria-hidden="true"><path/></svg>'
+  key.querySelector('span').textContent = profiles[index][0]
+  const { tones, level } = sample(index, 50)
+  plot(key.querySelector('path'), tones, level)
+  if (tag === 'button') {
+    key.type = 'button'
+    key.value = index
+  } else {
+    key.href = 'switches.html#switch=' + index
+  }
+  return key
+}
+
 function setupIcon() {
   const canvas = find('#model')
+  if (!canvas) return
   const pad = find('#try-key')
   const hint = pad.querySelector('.tap span')
   const fallback = find('.object img')
   const scene = find('.scene')
   const hero = find('.hero')
+  const scroll = find('.scroll')
   const intro = find('.intro')
   const story = find('.story')
   const steps = story.querySelectorAll('li')
+  const mac = find('.mac')
+  const screenPlot = mac.querySelector('.mac-plot')
+  const guides = find('.guides')
+  const narrative = find('.narrative')
+  const short = matchMedia('(max-height: 499px), (max-width: 760px) and (max-height: 567px)')
   const clamp = n => Math.max(0, Math.min(1, n))
   function smooth(x, a = 0, b = 1) {
     const t = clamp((x - a) / (b - a))
     return t * t * (3 - 2 * t)
   }
   let render, raf, turnStart, pressStart, hintTimer
-  let progress = 0
+  let progress = 0, staticStory = false, picked = false
+  const dark = matchMedia('(prefers-color-scheme: dark)')
+  const audition = find('.audition')
+  const ripples = find('.ripples')
+  const heroWave = find('#hero-wave-path')
+  const heroWaveLabel = find('.hero-wave-label')
+  for (let i = 0; i < 32; i++) {
+    const line = document.createElementNS(ripples.namespaceURI, 'path')
+    line.setAttribute('d', `M0 ${405 + i * 3} C400 ${370 + i * 8} 445 ${620 - i * 12} 660 ${345 + i * 3} S920 ${15 + i * 13} 1060 ${205 + i * 5}`)
+    ripples.append(line)
+  }
+  let selected = 2
+  function showProfile(index) {
+    selected = index
+    for (const key of audition.children) key.setAttribute('aria-pressed', Number(key.value) === index)
+    const name = profiles[index][0]
+    for (const link of [story.querySelector('a'), find('.catalog .text-link')]) {
+      link.hash = 'switch=' + index
+      link.textContent = '실험실에서 ' + name + ' 조절하기 →'
+    }
+    find('.texture').textContent = name + ' · ' + profiles[index][8]
+    const { tones, level } = sample(index, 50)
+    plot(mac.querySelector('.mac-wave'), tones, level)
+    if (heroWave) plot(heroWave, tones, level)
+    if (heroWaveLabel) heroWaveLabel.textContent = name + ' · 누름 파형'
+    pad.setAttribute('aria-label', name + ' 키 입력 애니메이션 보기')
+    ripples.style.setProperty('--tone', profiles[index][7])
+    scene.style.setProperty('--tone', profiles[index][7])
+    fallback.style.setProperty('--hue', ['130deg', '170deg', '0deg'][index])
+  }
+  for (const index of [0, 1, 2]) {
+    const key = waveKey(index, 'button')
+    key.addEventListener('click', () => {
+      picked = true
+      showProfile(index)
+      pad.click()
+    })
+    audition.append(key)
+  }
+  showProfile(selected)
+  dark.addEventListener('change', requestFrame)
   function useRenderer(draw) {
     render = draw
     canvas.dataset.renderer = render ? 'webgl' : 'fallback'
@@ -38,61 +101,102 @@ function setupIcon() {
     if (!raf) raf = requestAnimationFrame(draw)
   }
   function layout() {
+    const fixed = reduced.matches || short.matches
+    if (staticStory !== fixed) {
+      staticStory = fixed
+      scene.classList.toggle('static', fixed)
+      screenPlot.setAttribute('x', fixed ? 69 : 207)
+      screenPlot.setAttribute('width', fixed ? 402 : 264)
+      if (fixed) {
+        scene.append(story)
+        story.querySelector('.destination').append(mac)
+      } else {
+        narrative.append(story)
+        guides.after(mac)
+      }
+      progress = -1
+    }
     const px = Math.max(1, Math.round(canvas.clientWidth * Math.min(2, devicePixelRatio)))
     if (canvas.width !== px) canvas.width = canvas.height = px
     updateScroll()
     requestFrame()
   }
+  scroll.addEventListener('click', event => {
+    if (!story.hidden || reduced.matches || event.metaKey || event.ctrlKey || event.shiftKey) return
+    event.preventDefault()
+    window.scrollTo({ top: scene.offsetTop + (scene.offsetHeight - hero.offsetHeight) * .4, behavior: 'smooth' })
+  })
   function updateScroll() {
     const distance = Math.max(0, scene.offsetHeight - hero.offsetHeight)
-    const next = distance ? clamp(-scene.getBoundingClientRect().top / distance) : 0
+    const next = distance && !staticStory ? clamp(-scene.getBoundingClientRect().top / distance) : 0
     if (progress !== next) {
       progress = next
-      const showStory = progress >= .25
-      intro.inert = showStory
-      story.hidden = !showStory
+      const showStory = progress >= .32
+      const output = progress >= .73
+      scene.classList.toggle('output', output)
+      if (!picked) {
+        const index = progress < .85 ? 2 : progress < .93 ? 0 : 1
+        if (index !== selected) showProfile(index)
+      }
+      scroll.querySelector('span').textContent = showStory ? '24가지 축 보기' : '스크롤로 스위치 분해하기'
+      if (intro.inert !== showStory) intro.inert = showStory
+      const focusStory = showStory && story.hidden && document.activeElement === scroll
+      story.hidden = !showStory && !staticStory
+      if (focusStory) story.querySelector('a').focus({preventScroll: true})
       intro.style.visibility = showStory ? 'hidden' : ''
-      const active = progress < .56 ? 0 : (progress < .79 ? 1 : 2)
-      steps.forEach((step, i) => step.classList.toggle('active', i === active))
+      const active = progress < .51 ? 0 : progress < .61 ? 1 : 2
+      steps.forEach((step, i) => {
+        step.classList.toggle('active', !staticStory && i === active)
+        guides.children[i].classList.toggle('active', i === active)
+      })
+      guides.style.opacity = smooth(progress, .36, .4) - smooth(progress, .67, .71)
+      const reveal = smooth(progress, .68, .77)
+      pad.style.setProperty('--reveal', reveal)
+      mac.style.setProperty('--signal', staticStory ? 1 : smooth(progress, .73, .8))
       requestFrame()
     }
   }
   function draw(now) {
     raf = 0
-    // One smooth revolution on entry. Scroll changes the assembly, never the clock.
-    const t = turnStart == null ? 1 : clamp((now - turnStart) / 1560)
-    const angle = t === 1 ? 0 : tau * (1 - (1 - t) ** 3 * (1 + 3 * t))
+    // Settle into the socket, then let scroll position control the assembly.
+    const t = turnStart == null ? 1 : clamp((now - turnStart) / 900)
+    const angle = -.35 * (1 - t) ** 3
     const arc = Math.sin(t * Math.PI)
-    const open = smooth(progress, .18, .58)
-    const board = render ? 1 - smooth(progress, .02, .32) : 0
-    const wave = pressStart == null ? 1 : clamp((now - pressStart) / 530)
+    const gallery = smooth(progress, .68, .77)
+    const open = smooth(progress, .29, .46) - gallery
+    const board = render ? 1 - smooth(progress, .27, .41) : 0
+    const wave = pressStart == null ? smooth(progress, .215, .32) : clamp((now - pressStart) / 530)
     const depth = smooth(wave, 0, .14) - smooth(wave, .15, .43) -
       .085 * (smooth(wave, .43, .56) - smooth(wave, .56, .78))
-    const push = .43 * (smooth(progress, .52, .72) - smooth(progress, .72, .94)) +
-      open * .35 * depth
+    const push = .43 * (smooth(progress, .48, .56) - smooth(progress, .56, .66)) +
+      (open * .35 + gallery * .2) * depth
     const yaw = -.46 + angle - open * .63 - board * .02
     const pitch = -.33 - arc * .075 + open * .045 - board * .35
     const roll = -.15 + arc * .11 + open * .29 + board * .23
-    // Leave room for the far corner when turning and zooming at the same time.
-    const zoom = 1.025 + smooth(progress, 0, .32) * (.18 - arc * .10) - open * .12
+    const zoom = .92 + smooth(progress, .28, .41) * .21 - open * .12
     if (render) {
-      render({yaw, pitch, roll, zoom, open, push, board, depth, wave})
+      render({yaw, pitch, roll, zoom, open, push, board, depth, wave, selected, dark: dark.matches})
     } else {
       fallback.style.transform = 'perspective(900px) rotateZ(' + roll + 'rad) rotateX(' +
         pitch + 'rad) rotateY(' + (angle - .2) + 'rad) scale(' + zoom * (1 - .09 * depth) + ')'
     }
     if (t === 1) turnStart = null
     if (wave === 1) pressStart = null
-    if (t < 1 || wave < 1) requestFrame()
+    if (t < 1 || pressStart != null) requestFrame()
   }
   pad.disabled = false
   pad.addEventListener('click', () => {
     if (!reduced.matches) {
       pressStart = performance.now()
-      requestFrame()
     }
+    requestFrame()
     pad.dataset.hit = pad.dataset.hit === '1' ? '2' : '1'
-    hint.textContent = pad.dataset.hit === '1' ? '도각!' : '톡!'
+    hint.textContent = profiles[selected][0] + ' · ' + ['가볍게', '둥글게', '선명하게'][selected]
+    if (heroWaveLabel) heroWaveLabel.textContent = profiles[selected][0] + ' · 파형 미리 보기'
+    if (heroWave) {
+      const { tones, level } = sample(selected, 50)
+      plot(heroWave, tones, level, true)
+    }
     clearTimeout(hintTimer)
     hintTimer = setTimeout(() => {
       delete pad.dataset.hit
@@ -206,7 +310,8 @@ function plot(path, tones, level = 1, sweep = false) {
   })
   path.setAttribute('d', 'M' + points.join(' L'))
   if (sweep && !reduced.matches) {
-    const graph = path.closest('.plot')
+    const graph = path.closest('.plot, .pair-card, .hero-wave')
+    if (!graph) return
     graph.classList.remove('sweep')
     void graph.offsetWidth
     graph.classList.add('sweep')
@@ -215,103 +320,234 @@ function plot(path, tones, level = 1, sweep = false) {
 
 function setupKeyboard() {
   const select = find('#switch')
+  if (!select) return
   const keyboard = find('#keyboard')
   const sliders = [...document.querySelectorAll('.panel input')]
-  const [attack, space, release] = sliders
   const settings = new Map()
   const keys = new Map()
+  const pin = find('#pin')
+  const pinned = find('#pinned')
+  const help = pinned.textContent
+  const copyStatus = find('#copy-status')
+  const manualLink = find('#manual-link')
+  const pairAName = find('#pair-a-name')
+  const pairBName = find('#pair-b-name')
+  const pairAWave = find('#pair-a-wave')
+  const pairBWave = find('#pair-b-wave')
+  let baseline = null
+  let selectedKey = 'KeyK'
+  pin.addEventListener('click', () => {
+    baseline = baseline ? null : { index: select.selectedIndex, values: settings.get(select.value) }
+    preview()
+    saveURLState()
+  })
+  const instrument = find('.instrument')
   let flash, rebound, restore
   for (const [index, [name]] of profiles.entries()) {
     const option = new Option(name, index)
     select.add(option)
   }
-  select.value = '1'
-  const pin = find('#pin')
-  const reference = find('#reference')
-  pin.addEventListener('click', () => {
-    const pinned = pin.getAttribute('aria-pressed') !== 'true'
-    pin.setAttribute('aria-pressed', pinned)
-    reference.toggleAttribute('hidden', !pinned)
-    reference.setAttribute('d', find('#trace').getAttribute('d'))
-    pin.textContent = pinned ? find('#sample').textContent + ' 점선 해제' : '이 파형을 점선으로 고정'
+  const bank = find('.bank')
+  const picker = find('.picker')
+  for (const index of profiles.keys()) {
+    const key = waveKey(index, 'button')
+    key.addEventListener('click', () => {
+      select.value = index
+      choose()
+      picker.open = false
+      picker.querySelector('summary').focus()
+    })
+    bank.append(key)
+  }
+  const filters = document.querySelectorAll('[data-filter]')
+  for (const filter of filters) {
+    filter.addEventListener('click', () => {
+      const group = filter.dataset.filter
+      for (const button of filters) button.setAttribute('aria-pressed', button === filter)
+      for (const button of bank.children) {
+        const [name, texture] = profiles[button.value]
+        button.hidden = group !== 'all' && !group.split(' ').includes(texture) &&
+          !(group === 'quiet' && name.startsWith('저소음'))
+      }
+    })
+  }
+
+  const quiz = find('#quiz')
+  const apply = find('#apply')
+  let suggestion
+  quiz.addEventListener('change', () => {
+    const answers = quiz.querySelectorAll('input:checked')
+    if (answers.length !== 3) return
+    const [index, wide, up] = [...answers].map(input => input.value)
+    const sharpness = ['30', '50', '75'][index]
+    suggestion = { index, values: [sharpness, wide, up] }
+    find('#suggestion').textContent = `추천은 ${profiles[index][0]}입니다. 첫 타격 ${sharpness}% · 스페이스바 ${wide}% · 복귀 ${up}%`
+    apply.disabled = false
   })
-  function preview(code = 'KeyK', up = false, sweep = false) {
-    const index = select.selectedIndex
-    const { tones, level } = sample(index, Number(attack.value), code, up)
-    const wide = code === 'Space'
-    const gain = (wide ? space.value / 100 : 1) * (up ? release.value / 100 : 1)
-    find('#sample').textContent = profiles[index][0] + ' · ' + (up ? '복귀음' : wide ? '스페이스바' : '일반 키')
-    plot(find('#trace'), tones, Math.min(1, level * gain), sweep)
-    if (!sweep) {
-      const end = Math.max(...tones.map(([, delay, duration]) => delay + duration))
-      find('#wave-info').textContent = gain === 0 ? '진동 꺼짐' :
-        '진동 성분 ' + tones.length + '개 · 마지막 진동 종료 ' + end.toFixed(2) + ' ms'
+  apply.addEventListener('click', () => {
+    select.value = suggestion.index
+    settings.set(select.value, suggestion.values)
+    choose()
+    quiz.open = false
+    select.focus()
+  })
+
+  const baseNames = ['baseAttack', 'baseSpace', 'baseRelease']
+  function loadSettings() {
+    if (location.hash === '#main' && settings.size) return
+    const params = new URLSearchParams(location.hash.slice(1))
+    const validIndex = value => /^\d+$/.test(value) && select.options[value]?.value === value
+    const values = base => sliders.map((input, i) => {
+      const value = params.get(base ? baseNames[i] : input.id)
+      return /^\d+$/.test(value) && Number(value) <= Number(input.max || 100)
+        ? String(Number(value)) : input.defaultValue
+    })
+    const base = params.get('base')
+    baseline = validIndex(base) ? { index: Number(base), values: values(true) } : null
+    const code = params.get('key')
+    selectedKey = keys.has(code) ? code : 'KeyK'
+    const index = params.get('switch')
+    select.value = validIndex(index) ? index : '1'
+    settings.set(select.value, values(false))
+    choose(location.hash !== '#main')
+  }
+  function saveURLState() {
+    const params = new URLSearchParams()
+    if (select.value !== '1') params.set('switch', select.value)
+    sliders.forEach((input, i) => {
+      if (input.value !== input.defaultValue) params.set(input.id, input.value)
+      if (baseline && baseline.values[i] !== input.defaultValue) params.set(baseNames[i], baseline.values[i])
+    })
+    if (baseline) params.set('base', baseline.index)
+    if (selectedKey !== 'KeyK') params.set('key', selectedKey)
+    const url = new URL(location.href)
+    url.hash = params.toString()
+    if (url.href !== location.href) history.replaceState(null, '', url.href)
+    copyStatus.textContent = ''
+    manualLink.hidden = true
+  }
+  async function copyCurrentLink(link) {
+    try {
+      await navigator.clipboard.writeText(link)
+      if (link === location.href) copyStatus.textContent = '링크를 복사했어요.'
+    } catch {
+      if (link !== location.href) return
+      copyStatus.textContent = '자동 복사가 차단됐어요. 아래 주소를 직접 복사해 주세요.'
+      manualLink.value = link
+      manualLink.hidden = false
+      manualLink.select()
     }
+  }
+  find('#copy').addEventListener('click', async () => {
+    saveURLState()
+    await copyCurrentLink(location.href)
+  })
+  find('#share').addEventListener('click', async () => {
+    saveURLState()
+    const url = location.href
+    try {
+      if (typeof navigator.share !== 'function') throw new Error('Web Share API is unavailable')
+      await navigator.share({ title: '내 KlickyHaptics 타건감', text: '내가 고른 스위치와 타격 설정을 확인해 보세요.', url })
+      copyStatus.textContent = '내 타건감 링크를 공유했어요.'
+    } catch (error) {
+      if (error?.name === 'AbortError') return
+      await copyCurrentLink(url)
+    }
+  })
+
+  function draw(index, [attack, space, release], base, sweep) {
+    const wide = selectedKey === 'Space'
+    const gain = wide ? space / 100 : 1
+    const down = sample(index, Number(attack), selectedKey)
+    const up = sample(index, Number(attack), selectedKey, true)
+    plot(find(base ? '#reference' : '#trace'), down.tones, down.level * gain, sweep)
+    plot(find(base ? '#return-reference' : '#return-trace'), up.tones, up.level * gain * release / 100)
+    const pairCard = find(base ? '.pair-a' : '.pair-b')
+    const pairWave = base ? pairAWave : pairBWave
+    const pairName = base ? pairAName : pairBName
+    if (pairCard && pairWave && pairName) {
+      pairCard.style.setProperty('--pair-tone', profiles[index][7])
+      pairName.textContent = profiles[index][0] + (wide ? ' · 스페이스바' : '')
+      plot(pairWave, down.tones, down.level * gain, sweep)
+    }
+    // The body follows the initial pulse (two pulses for click switches).
+    const gap = down.tones[down.tones.length === 4 ? 2 : 1][1]
+    find(base ? '#base-bottom' : '#bottom').style.left = gap / 9 * 100 + '%'
+    const label = base ? 'A 고정' : 'B 현재'
+    const key = wide ? '스페이스바' : selectedKey.slice(3)
+    const strength = wide ? ` · 세기 ${space}%` : ''
+    const status = !gain ? '세기 0%' : `첫 타격 ${attack}%${strength} · 바닥 ${gap} ms · 복귀 ${release === '0' ? '꺼짐' : release + '%'}`
+    const line = base ? pinned : find('#sample')
+    line.textContent = `${label} · ${profiles[index][0]} · ${key} · ${status}`
+  }
+  function preview(sweep = false) {
+    for (const [code, key] of keys) key.setAttribute('aria-pressed', code === selectedKey)
+    pin.setAttribute('aria-pressed', !!baseline)
+    pin.textContent = baseline ? 'A 고정 해제' : '현재 축을 A로 고정'
+    for (const id of ['#reference', '#return-reference', '#base-bottom']) {
+      find(id).toggleAttribute('hidden', !baseline)
+    }
+    if (baseline) draw(baseline.index, baseline.values, true, false)
+    else {
+      pinned.textContent = help
+      pairAName.textContent = '아직 고정하지 않았어요'
+      pairAWave.removeAttribute('d')
+      find('.pair-a').style.removeProperty('--pair-tone')
+    }
+    draw(select.selectedIndex, settings.get(select.value), false, sweep)
   }
   function clearStrike() {
     clearTimeout(flash)
     clearTimeout(rebound)
     clearTimeout(restore)
+    delete instrument.dataset.phase
     keyboard.querySelector('.hit')?.classList.remove('hit')
   }
-  function restoreLink() {
-    const params = new URLSearchParams(location.hash.slice(1))
-    if (!params.has('switch') && !sliders.some(input => params.has(input.id))) return false
-    const index = params.get('switch') ?? '1'
-    if (!/^[0-9]+$/.test(index) || !profiles[Number(index)]) return false
-    const values = sliders.map(input => params.get(input.id) ?? input.defaultValue)
-    if (!values.every((value, i) => /^[0-9]+$/.test(value) && Number(value) <= Number(sliders[i].max || 100))) return false
-    select.selectedIndex = Number(index)
-    settings.set(select.value, values)
-    choose()
-    return true
-  }
-  function saveLink() {
-    if (location.protocol === 'file:') return
-    const params = new URLSearchParams({switch: select.value})
-    sliders.forEach(input => params.set(input.id, input.value))
-    history.replaceState(history.state, '', '#' + params)
-  }
-  function tune(slider) {
+  function tune() {
     clearStrike()
     const values = sliders.map(input => {
       input.previousElementSibling.value = input.value + '%'
       return input.value
     })
     settings.set(select.value, values)
-    preview(slider === space ? 'Space' : 'KeyK', slider === release)
+    preview()
   }
-  function choose() {
-    const [, , , , , , , accent, feel] = profiles[select.selectedIndex]
-    find('.lab').style.setProperty('--accent', accent)
-    find('#feel').textContent = feel
+  function choose(save = true) {
+    find('#feel').textContent = profiles[select.selectedIndex][8]
+    find('.lab').style.setProperty('--tone', profiles[select.selectedIndex][7])
+    for (const key of bank.children) key.setAttribute('aria-pressed', key.value === select.value)
     sliders.forEach((slider, i) => {
       slider.value = settings.get(select.value)?.[i] ?? slider.defaultValue
     })
     tune()
+    if (save) saveURLState()
   }
-  select.addEventListener('change', () => { choose(); saveLink() })
+  select.addEventListener('change', () => choose())
   sliders.forEach(input => {
-    input.addEventListener('input', () => tune(input))
-    input.addEventListener('change', saveLink)
+    input.addEventListener('input', () => {
+      if (input.id === 'space') selectedKey = 'Space'
+      tune()
+    })
+    input.addEventListener('change', saveURLState)
   })
   find('#reset').addEventListener('click', () => {
     settings.delete(select.value)
     choose()
-    saveLink()
   })
   function strike(code) {
     clearStrike()
     keys.get(code).classList.add('hit')
-    preview(code, false, true)
+    selectedKey = code
+    instrument.dataset.phase = 'down'
+    preview(true)
+    saveURLState()
   }
   function bounce(code) {
     const key = keys.get(code)
     if (!key?.classList.contains('hit')) return
     flash = setTimeout(() => key.classList.remove('hit'), 125)
-    if (Number(release.value) === 0) return
-    rebound = setTimeout(() => preview(code, true), 185)
-    restore = setTimeout(() => preview(code), 525)
+    rebound = setTimeout(() => { instrument.dataset.phase = 'up' }, 150)
+    restore = setTimeout(clearStrike, 525)
   }
   for (const letters of ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM', ['Space']]) {
     const row = document.createElement('div')
@@ -359,11 +595,16 @@ function setupKeyboard() {
     if (!keyboard.contains(event.relatedTarget)) clearStrike()
   })
   window.addEventListener('blur', clearStrike)
-  window.addEventListener('hashchange', restoreLink)
-  if (!restoreLink()) choose()
+  window.addEventListener('hashchange', loadSettings)
+  loadSettings()
 }
 
 function setupComparison() {
+  if (!find('#compare')) return
+  document.querySelectorAll('.signals path').forEach((path, i) => {
+    const { tones, level } = sample(1, 50, 'KeyK', i === 1)
+    plot(path, tones, level)
+  })
   const modes = [...document.querySelectorAll('.modes button')]
   const compare = find('#compare')
   const descriptions = [
@@ -376,20 +617,15 @@ function setupComparison() {
     '폭신한 반발이 조금 늦게 올라와요.',
     '고음을 눌러 여운을 짧게 남겨요.'
   ]
-  const select = find('#pro-switch')
-  profiles.forEach(([name], index) => select.add(new Option(name, index)))
-  select.value = '1'
-  select.addEventListener('change', () => show(compare.getAttribute('aria-pressed') === 'true'))
   let selected = 0
   function show(basic, sweep = true) {
     const mode = modes[selected]
     modes.forEach((button, i) => button.setAttribute('aria-pressed', !basic && i === selected))
     compare.setAttribute('aria-pressed', basic)
     compare.textContent = basic ? 'Pro로 돌아가기' : '기본과 비교'
-    const index = select.selectedIndex
-    find('.scope h3 span').textContent = profiles[index][0] + ' / ' + (basic ? '기본' : mode.textContent)
-    find('#character').textContent = basic ? profiles[index][8] : descriptions[selected]
-    const tones = basic ? sample(index, 50).tones : JSON.parse(mode.dataset.tones)[index]
+    find('.scope h3 span').textContent = basic ? '기본' : mode.textContent
+    find('#character').textContent = basic ? profiles[1][8] : descriptions[selected]
+    const tones = basic ? sample(1, 50).tones : JSON.parse(mode.dataset.tones)
     plot(find('.scope path'), tones, 1, sweep)
   }
   modes.forEach((button, index) => button.addEventListener('click', () => {
@@ -403,6 +639,10 @@ function setupComparison() {
 function setupInstallGuide() {
   const guide = find('#install-guide')
   if (!guide?.showModal) return
+  const transfer = find('.package .guide-transfer').cloneNode(true)
+  transfer.querySelector('defs').remove()
+  guide.querySelector('li').append(find('.verification').cloneNode(true))
+  guide.querySelector('li:nth-child(2)').append(transfer)
   const reopen = find('#show-guide')
   reopen.hidden = false
   // Keep the normal link action so the same click starts the GitHub download.
@@ -423,11 +663,23 @@ function setupInstallGuide() {
 
 function setupVideo() {
   const dialog = find('#intro-video')
+  const watch = find('#watch')
+  const preview = find('.hero-loop')
+  if (!dialog || !watch || !preview) return
   const video = dialog.querySelector('video')
-  find('#watch').addEventListener('click', event => {
+  const updatePreview = () => {
+    preview.autoplay = !reduced.matches && !dialog.open && !watch.closest('[inert]')
+    if (!preview.autoplay || document.hidden) return preview.pause()
+    preview.play().catch(error => {
+      if (error.name !== 'AbortError') console.warn('영상 미리 보기를 재생할 수 없습니다.', error)
+    })
+  }
+  watch.addEventListener('click', event => {
     if (!dialog.showModal || event.metaKey || event.ctrlKey || event.shiftKey) return
     event.preventDefault()
+    if (!video.src) video.src = watch.href
     dialog.showModal()
+    updatePreview()
     video.play().catch(error => {
       if (dialog.open) {
         console.warn('영상 재생 버튼을 눌러 주세요.', error)
@@ -435,11 +687,57 @@ function setupVideo() {
       }
     })
   })
-  dialog.addEventListener('close', () => video.pause())
+  dialog.addEventListener('close', () => {
+    video.pause()
+    updatePreview()
+  })
+  reduced.addEventListener('change', updatePreview)
+  document.addEventListener('visibilitychange', updatePreview)
+  new MutationObserver(updatePreview).observe(watch.closest('.intro'), {attributeFilter: ['inert']})
+  updatePreview()
 }
 
+function setupStickyDownload() {
+  const cta = find('.sticky-download')
+  const hero = find('.hero')
+  if (!cta || !hero) return
+  const update = () => document.body.classList.toggle('show-sticky-download', scrollY > hero.offsetHeight * .45)
+  addEventListener('scroll', update, {passive: true})
+  addEventListener('resize', update)
+  update()
+}
+
+function setupReveals() {
+  if (reduced.matches || !('IntersectionObserver' in window)) return
+  const items = document.querySelectorAll('.reveal')
+  if (!items.length) return
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible')
+        observer.unobserve(entry.target)
+      }
+    }
+  }, { threshold: .12, rootMargin: '0px 0px -24px 0px' })
+  document.documentElement.classList.add('reveal-ready')
+  items.forEach(item => observer.observe(item))
+  reduced.addEventListener('change', () => {
+    if (reduced.matches) {
+      document.documentElement.classList.remove('reveal-ready')
+      items.forEach(item => item.classList.add('is-visible'))
+      observer.disconnect()
+    }
+  })
+}
+
+const catalog = find('.catalog .bank')
+if (catalog) {
+  for (const index of profiles.keys()) catalog.append(waveKey(index, 'a'))
+}
 setupInstallGuide()
 setupIcon()
 setupKeyboard()
 setupComparison()
 setupVideo()
+setupStickyDownload()
+setupReveals()

@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>타건 실험실 — KlickyHaptics</title>
+  <meta name="description" content="24가지 스위치 프로필을 선택하고 첫 타격, 스페이스바, 복귀 햅틱의 설계 파형을 비교해 보세요.">
+  <meta property="og:title" content="타건 실험실 — KlickyHaptics">
+  <meta property="og:description" content="내 손에 맞는 스위치를 고르고, 두 타건 파형을 나란히 비교해 보세요.">
+  <meta property="og:image" content="https://raw.githubusercontent.com/EJH-BAE/KlickyHaptics/main/og-preview.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <link rel="icon" href="AppIcon.png">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="switches.css">
+  <script defer src="site.js"></script>
+</head>
+<body id="top" class="switches-page">
+  <a href="#main" class="skip-link">본문으로 건너뛰기</a>
+  <header class="wrap">
+    <a class="brand" href="index.html"><img src="AppIcon.png" width="36" height="36" alt="">KlickyHaptics</a>
+    <nav aria-label="주 메뉴">
+      <a href="switches.html" aria-current="page">타건 실험실</a>
+      <a href="technology.html">기술과 차별점</a>
+      <a href="install.html">설치 안내</a>
+      <a href="https://github.com/EJH-BAE/KlickyHaptics">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+  <main id="main">
+    <section class="wrap switches" id="switches">
+      <h1>타건 실험실</h1>
+      <p>마음에 드는 축을 A로 고정하고 B를 바꿔 보세요. 같은 키로 두 파형을 비교할 수 있어요. 실제 햅틱은 Mac 앱에서 느낄 수 있습니다.</p>
+      <details class="picker">
+        <summary>감각별로 24가지 축 살펴보기</summary>
+        <div class="filters" role="group" aria-label="타건감 필터">
+          <button data-filter="all" aria-pressed="true">전체</button>
+          <button data-filter="linear" aria-pressed="false">걸림 없이</button>
+          <button data-filter="tactile" aria-pressed="false">걸리는 느낌</button>
+          <button data-filter="click" aria-pressed="false">또렷한 클릭</button>
+          <button data-filter="rounded pop cushioned" aria-pressed="false">통통 튀는</button>
+          <button data-filter="quiet" aria-pressed="false">조용한</button>
+        </div>
+        <div class="bank"></div>
+      </details>
+      <details id="quiz">
+        <summary>세 질문으로 내 취향 찾기</summary>
+        <div class="questions">
+          <fieldset>
+            <legend>누를 때 어떤 느낌이 좋나요?</legend>
+            <label><input type="radio" name="touch" value="0"> 매끄럽게</label>
+            <label><input type="radio" name="touch" value="1"> 살짝 걸리게</label>
+            <label><input type="radio" name="touch" value="2"> 선명한 클릭</label>
+          </fieldset>
+          <fieldset>
+            <legend>스페이스바는 어느 정도로?</legend>
+            <label><input type="radio" name="wide" value="80"> 가볍게</label>
+            <label><input type="radio" name="wide" value="100"> 기본 세기로</label>
+            <label><input type="radio" name="wide" value="125"> 묵직하게</label>
+          </fieldset>
+          <fieldset>
+            <legend>손을 뗄 때도 느끼고 싶나요?</legend>
+            <label><input type="radio" name="up" value="0"> 복귀 끄기</label>
+            <label><input type="radio" name="up" value="80"> 은은하게</label>
+            <label><input type="radio" name="up" value="170"> 뚜렷하게</label>
+          </fieldset>
+        </div>
+        <div class="pin-row">
+          <span id="suggestion" role="status">각 질문에 하나씩 답하면 축과 설정을 추천해 드려요.</span>
+          <button id="apply" disabled>B에 적용</button>
+        </div>
+      </details>
+      <div class="lab">
+        <div class="instrument">
+          <div class="legend" aria-live="polite">
+            <div id="pinned">A 기준을 고정해 보세요.</div>
+            <strong id="sample"></strong>
+          </div>
+          <div class="pair-preview" aria-label="A와 B 스위치 파형 미리 보기">
+            <article class="pair-card pair-a">
+              <span>A · 기준</span>
+              <strong id="pair-a-name">아직 고정하지 않았어요</strong>
+              <svg viewBox="0 0 450 100" preserveAspectRatio="none" aria-hidden="true"><path id="pair-a-wave"/></svg>
+            </article>
+            <article class="pair-card pair-b">
+              <span>B · 현재 선택</span>
+              <strong id="pair-b-name">갈축</strong>
+              <svg viewBox="0 0 450 100" preserveAspectRatio="none" aria-hidden="true"><path id="pair-b-wave"/></svg>
+            </article>
+          </div>
+          <div class="readout"><strong>누름</strong><span>첫 타격 0 ms · 바닥 타격 ↓</span></div>
+          <div class="plot">
+            <svg viewBox="0 0 450 100" preserveAspectRatio="none" aria-hidden="true"><path id="trace"/><path id="reference" hidden/></svg>
+            <i id="bottom" aria-hidden="true"></i><i id="base-bottom" aria-hidden="true" hidden></i>
+          </div>
+          <div class="readout"><strong>복귀</strong><span>키를 뗀 순간부터 9 ms</span></div>
+          <div class="plot">
+            <svg viewBox="0 0 450 100" preserveAspectRatio="none" aria-hidden="true"><path id="return-trace"/><path id="return-reference" hidden/></svg>
+          </div>
+          <div class="pin-row">
+            <button id="pin" type="button" aria-pressed="false">현재 축을 A로 고정</button>
+            <div class="share-actions">
+              <button id="share" type="button">내 타건감 공유</button>
+              <button id="copy" type="button">링크 복사</button>
+            </div>
+          </div>
+          <small id="copy-status" role="status"></small>
+          <input hidden readonly id="manual-link" aria-label="직접 복사할 비교 링크">
+          <div id="keyboard" role="region" aria-label="가상 키보드" aria-describedby="keyboard-desc"></div>
+          <small id="privacy">화면 키를 선택하면 키보드로도 시험할 수 있어요. 주소에는 마지막 선택 키 하나와 축 설정만 담겨요.</small>
+          <p id="keyboard-desc" class="visually-hidden">스위치를 선택하고 슬라이더로 타건감을 조절해 보세요. 스페이스바로 넓은 키를 테스트할 수 있습니다.</p>
+        </div>
+        <div class="panel">
+          <label for="switch">B 스위치 선택</label>
+          <select id="switch" aria-describedby="feel"></select>
+          <p id="feel" aria-live="polite">살짝 걸린 뒤, 둥글게 내려앉는 갈축.</p>
+          <label for="attack">첫 타격 선명도 <output for="attack">50%</output><input id="attack" type="range" value="50"></label>
+          <label for="space">스페이스바 세기 <output for="space">100%</output><input id="space" type="range" value="100" max="150"></label>
+          <label for="release">복귀 햅틱 세기 <output for="release">100%</output><input id="release" type="range" value="100" max="300"></label>
+          <button type="button" id="reset">이 축의 기본값 복원 ↺</button>
+        </div>
+      </div>
+    </section>
+    <section class="wrap page-content reveal">
+      <span class="label">파형 읽는 법</span>
+      <h2>키를 누르고 뗄 때까지.</h2>
+      <div class="detail-grid">
+        <article class="detail-card">
+          <h3>첫 타격과 걸림</h3>
+          <p>누름 그래프 왼쪽 끝이 첫 타격입니다. 프로필에 따라 첫 클릭의 높이와 선명도가 달라집니다. 선형 축은 부드럽게 이어지고, 택타일·클릭 축은 타격의 경계를 더 뚜렷하게 표현합니다.</p>
+        </article>
+        <article class="detail-card">
+          <h3>바닥에 닿는 감각</h3>
+          <p>누름 그래프의 세로선은 바닥 타격이 시작되는 지점입니다. 선형 축은 첫 타격과 바닥 타격이 겹쳐요. 그래프는 소리 파일이 아니라 축별 진동 설계 신호의 시각화입니다.</p>
+        </article>
+        <article class="detail-card">
+          <h3>손을 뗄 때의 복귀</h3>
+          <p>아래 그래프의 왼쪽 끝이 키를 놓는 순간입니다. 두 그래프 모두 한 칸은 1 ms입니다. 복귀 세기를 0으로 두면 놓는 순간의 반응을 끌 수 있어요.</p>
+        </article>
+        <article class="detail-card">
+          <h3>키 위치에 따른 감도</h3>
+          <p>일반 키와 넓은 스페이스바의 설정을 분리해, 자주 쓰는 키의 감각을 다르게 맞출 수 있습니다. 현재 축과 조절값은 주소를 복사해 공유할 수 있어요.</p>
+        </article>
+      </div>
+      <div class="page-cta">
+        <p>화면에서 본 차이를 실제 맥북 트랙패드로 경험하고 싶다면 앱의 세부 조절을 확인해 보세요.</p>
+        <a class="download" href="install.html">설치 및 지원 기기 확인 →</a>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <a class="brand" href="index.html"><img src="AppIcon.png" width="32" height="32" alt="">KlickyHaptics ↑</a>
+    <a href="technology.html">작동 방식과 차별점 →</a>
+  </footer>
+</body>
+</html>

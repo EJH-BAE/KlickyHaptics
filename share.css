@@ -1,0 +1,32 @@
+.intro .share-install, .share-install:empty { display: none }
+.share-install {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px;
+  margin-top: 16px; color: var(--blue); font-size: 15px;
+}
+.share-install button { min-height: 44px; font-weight: 650 }
+.share-install button:hover, .verification a { text-decoration: underline; text-underline-offset: 3px }
+.share-install [role=status] { flex-basis: 100%; font-size: 14px; color: var(--muted) }
+.share-install [role=status]:empty { position: absolute }
+.share-install input {
+  width: 100%; min-width: 0; padding: 8px; font-size: 16px; cursor: text;
+  background: var(--glass); border: 1px solid var(--line); border-radius: 8px;
+}
+#checksums { scroll-margin-top: 100px }
+.verification a { color: var(--blue) }
+.verification code {
+  display: block; margin-block: 6px; font: 14px/1.5 var(--mono);
+  overflow-wrap: anywhere; color: var(--ink); user-select: all;
+}
+#install-guide .guide-transfer { margin: 12px 0 0 -34px; gap: 6px; border-radius: 12px }
+#install-guide a { scroll-margin-top: 90px }
+
+@media (max-width: 700px), (hover: none) and (pointer: coarse) {
+  .intro .share-install:not(:empty) { display: flex; justify-content: center; margin-top: 12px }
+  .share-install:not(:empty) ~ .actions { margin-block: 6px; flex-wrap: wrap }
+  .share-install:not(:empty) ~ .actions .download { display: none }
+  .share-install { font-size: 14px }
+  .share-install button:first-child, .share-install button[hidden] + button {
+    background: var(--button); color: white; padding: 8px 14px; border-radius: 14px;
+  }
+  .intro small { overflow-wrap: anywhere; white-space: normal; text-wrap: balance }
+}

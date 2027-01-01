@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>설치 및 사용 안내 — KlickyHaptics</title>
+  <meta name="description" content="KlickyHaptics 설치, macOS 권한, 앱별 햅틱, 보안 입력, Pro 등록 방법을 확인하세요.">
+  <meta property="og:title" content="설치 안내 — KlickyHaptics">
+  <meta property="og:description" content="공식 릴리스와 체크섬을 확인하고, Mac에 안전하게 설치하는 방법을 알아보세요.">
+  <meta property="og:image" content="https://raw.githubusercontent.com/EJH-BAE/KlickyHaptics/main/og-preview.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <link rel="icon" href="AppIcon.png">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="share.css">
+  <script defer src="share.js"></script>
+  <script defer src="site.js"></script>
+</head>
+<body id="top" class="install-page">
+  <a href="#main" class="skip-link">본문으로 건너뛰기</a>
+  <header class="wrap">
+    <a class="brand" href="index.html"><img src="AppIcon.png" width="36" height="36" alt="">KlickyHaptics</a>
+    <nav aria-label="주 메뉴">
+      <a href="switches.html">타건 실험실</a>
+      <a href="technology.html">기술과 차별점</a>
+      <a href="install.html" aria-current="page">설치 안내</a>
+      <a href="https://github.com/EJH-BAE/KlickyHaptics">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+  <main id="main">
+    <section class="page-hero">
+      <div class="wrap split">
+        <div>
+          <span class="label">KlickyHaptics v1.4.0</span>
+          <h1>맥북에 설치하기</h1>
+          <p>Apple Silicon 맥북, macOS 14 이상, 내장 Force Touch 트랙패드가 필요합니다.</p>
+          <div class="share-install"></div>
+          <div class="actions">
+            <a class="download" href="https://github.com/EJH-BAE/KlickyHaptics/releases/download/v1.4.0/KlickyHaptics-arm64.dmg"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>DMG 다운로드</a>
+            <a href="#checksums">SHA-256 확인 방법 ↓</a>
+          </div>
+          <p>v1.3.0 이하라면 기존 앱을 종료하고 위의 v1.4.0 DMG로 직접 교체하세요. 이미 v1.4.0이라면 다시 설치할 필요가 없어요.</p>
+          <small>GitHub Latest는 이전 서명과의 호환성을 위해 v1.2.0으로 유지합니다. v1.3.0과 v1.4.0의 앱 내 업데이트 확인은 Latest만 조회해 새 버전을 놓칠 수 있어요.</small>
+          <small>자체 서명한 미공증 앱입니다. 설치 전에 출처와 체크섬을 확인하세요.</small>
+        </div>
+        <figure class="package">
+          <figcaption>KlickyHaptics-arm64.dmg</figcaption>
+          <div class="guide-transfer" aria-hidden="true">
+            <span><img src="AppIcon.png" width="70" height="70" alt="">KlickyHaptics</span>
+            <svg width="96" height="24" viewBox="0 0 96 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.5">
+              <path d="M4 12H78" stroke-dasharray="2 7"/><path d="M76 12H92M83 3l9 9-9 9"/>
+            </svg>
+            <span>
+              <svg width="70" height="70" viewBox="0 0 70 70">
+                <defs><linearGradient id="folder-face" x2="0" y2="1"><stop stop-color="#94dfff"/><stop offset="1" stop-color="#43a5f9"/></linearGradient></defs>
+                <path fill="#248bdf" d="M3 16q0-6 6-6h13q3 0 6 3l3 3h30q6 0 6 6v30H3Z"/>
+                <rect x="6" y="19" width="58" height="26" rx="4" fill="#e9faff"/>
+                <rect x="3" y="22" width="64" height="38" rx="6" fill="url(#folder-face)" stroke="#278dd6" stroke-opacity=".45"/>
+                <path d="M26 49l11-19m-4 0 11 19m-21-6h24" fill="none" stroke="#187cbd" stroke-width="3.5" stroke-linecap="round"/>
+              </svg>
+              Applications
+            </span>
+          </div>
+          <p>파일을 확인한 뒤 앱을 응용 프로그램 폴더로 옮기세요.</p>
+        </figure>
+      </div>
+    </section>
+    <section class="wrap install-trust page-content reveal" aria-labelledby="install-flow-title">
+      <span class="label">처음 설치하나요?</span>
+      <h2 id="install-flow-title">확인하고, 옮기고,<br>안전하게 시작하기.</h2>
+      <div class="install-steps">
+        <article class="reveal"><span aria-hidden="true">↓</span><strong>공식 DMG 받기</strong><p>GitHub Releases의 v1.4.0 파일인지 확인하세요.</p></article>
+        <article class="reveal"><span aria-hidden="true">#</span><strong>SHA-256 확인</strong><p>파일이 바뀌지 않았는지 체크섬과 비교합니다.</p></article>
+        <article class="reveal"><span aria-hidden="true">▣</span><strong>Applications로 이동</strong><p>DMG 안의 앱을 응용 프로그램 폴더에 복사하세요.</p></article>
+        <article class="reveal"><span aria-hidden="true">✓</span><strong>권한을 직접 선택</strong><p>필요한 입력 모니터링과 앱별 설정을 검토하세요.</p></article>
+      </div>
+      <aside class="trust-card" aria-labelledby="trust-title">
+        <div class="trust-symbol" aria-hidden="true">!</div>
+        <div>
+          <h3 id="trust-title">공증되지 않은 앱 안내</h3>
+          <p>현재 배포본은 개발자 자체 서명으로 Apple 공증을 받지 않았습니다. 공식 릴리스와 SHA-256을 확인한 경우에만 macOS의 ‘그래도 열기’를 선택하세요. 체크섬이 다르거나 손상·악성코드 경고가 보이면 실행하지 마세요.</p>
+          <div class="system-settings-card" aria-label="시스템 설정에서 그래도 열기까지의 경로">
+            <span>시스템 설정</span><b>개인정보 보호 및 보안</b><span>보안</span>
+            <strong>KlickyHaptics <em>그래도 열기</em></strong>
+          </div>
+          <a href="https://support.apple.com/ko-kr/102445" target="_blank" rel="noopener">Apple의 보안 안내 보기 ↗</a>
+        </div>
+      </aside>
+    </section>
+    <section class="wrap install page-content reveal">
+      <div>
+        <h2>설치부터<br>첫 타건까지.</h2>
+        <button id="show-guide" type="button" hidden>그림으로 설치 순서 보기</button>
+        <p class="tech-note">공증되지 않은 앱의 실행 경고를 우회하기 전에, GitHub 릴리스와 SHA-256 체크섬으로 파일 출처를 확인하세요. 파일 손상이나 악성코드 경고가 보이면 실행하지 마세요.</p>
+      </div>
+      <div>
+        <details id="checksums" open>
+          <summary>1. 출처와 SHA-256 확인하기</summary>
+          <div class="verification">
+            <p><a href="https://github.com/EJH-BAE/KlickyHaptics/releases/tag/v1.4.0" target="_blank" rel="noopener">공식 GitHub 릴리스 v1.4.0 ↗</a>에서 받은 DMG인지 확인하세요.</p>
+            <p>DMG가 있는 폴더에서 터미널을 열고 다음 명령을 실행하세요.<code>shasum -a 256 KlickyHaptics-arm64.dmg</code></p>
+            <p>결과를 <a href="https://github.com/EJH-BAE/KlickyHaptics/releases/download/v1.4.0/SHA256SUMS">SHA-256 목록</a>의 DMG 값과 비교하세요. <b>출처가 불분명하거나 값이 다르면 파일을 열지 말고 설치를 중단하세요.</b></p>
+          </div>
+        </details>
+        <details>
+          <summary>2. 앱 설치 및 업데이트</summary>
+          <p><strong>v1.2.0 이하를 사용 중이신가요?</strong> 앱 서명이 바뀌어 이번에는 수동 설치가 필요해요. 메뉴 막대에서 기존 앱을 종료한 후 새 DMG로 교체해 주세요.</p>
+          <p>DMG를 열고 KlickyHaptics를 Applications 폴더로 드래그하세요. 복사가 끝나면 디스크를 추출하고 응용 프로그램에서 앱을 여세요.</p>
+          <small>서명 변경으로 입력 모니터링 권한을 다시 요청할 수 있어요. 자체 서명한 앱으로 Apple 공증을 받지 않아 실행이 제한될 수 있어요. <a href="https://support.apple.com/ko-kr/102445">Apple의 ‘그래도 열기’ 안내 ↗</a></small>
+        </details>
+        <details>
+          <summary>3. 축 선택과 키별 세부 조절</summary>
+          <p>앱에서 축을 고르고 ‘축별 세부 조절’에서 일반 키와 스페이스바, Return, Delete, Tab을 테스트하세요. 키보드 자체의 소리는 그대로이며, 기종에 따라 진동이 다를 수 있어요.</p>
+        </details>
+        <details>
+          <summary>다른 앱에서도 사용하기</summary>
+          <p>‘백그라운드에서 사용’을 켜고 시스템 설정에서 입력 모니터링을 허용하세요. 입력한 글자는 저장하거나 전송하지 않아요. 창을 닫으면 메뉴 막대에서 설정할 수 있어요.</p>
+        </details>
+        <details>
+          <summary>앱별 진동과 보안 입력</summary>
+          <p>‘사용 설정 → 앱별 설정’에서 진동할 앱만 고르거나 특정 앱을 제외하세요. ‘보안 입력 중 진동’을 끄면 보안 입력 중에는 누름 횟수도 확인하지 않아요.</p>
+          <p>‘백그라운드 절전’을 켜면 다른 앱에서 가속도계와 보안 입력 감지를 끄고 일반 입력에 고정 세기를 사용해요.</p>
+        </details>
+        <details>
+          <summary>설정 옮기기와 Pro 등록</summary>
+          <p>‘사용 설정 → 백업 및 복원’에서 타건 설정을 JSON 파일로 옮기세요. 앱 목록과 입력 권한, 라이선스는 이 Mac에 남아요.</p>
+          <p>Pro 등록 파일은 Mac 한 대용입니다. 이전 공용 파일을 쓰거나 Mac을 바꾸면 Pro 스튜디오에서 기기 코드를 복사해 발급자에게 재발급을 요청하세요.</p>
+          <p>Pro 기능은 앱에서 직접 시작하는 7일 체험으로 시험할 수 있으며, 체험 종료 후 자동 결제되지 않습니다.</p>
+        </details>
+        <details>
+          <summary>업데이트 확인하기</summary>
+          <p>설치한 앱과 서명이 같은 업데이트만 자동으로 설치할 수 있어요. 새 버전이 나오면 <a href="https://github.com/EJH-BAE/KlickyHaptics/releases">정식 릴리스 목록</a>에서 버전과 SHA-256을 확인하고 해당 DMG로 직접 교체하세요.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <a class="brand" href="index.html"><img src="AppIcon.png" width="32" height="32" alt="">KlickyHaptics ↑</a>
+    <a href="https://github.com/EJH-BAE/KlickyHaptics/releases">업데이트 내역 ↗</a>
+  </footer>
+  <dialog id="install-guide" aria-labelledby="guide-title">
+    <form method="dialog">
+      <div class="guide-head">
+        <h2 id="guide-title">KlickyHaptics 설치하기</h2>
+        <button aria-label="설치 안내 닫기" autofocus>
+          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4l10 10M14 4L4 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <ol role="list">
+        <li><strong>출처와 SHA-256 확인하기</strong></li>
+        <li><strong>다운로드한 DMG 파일을 여세요</strong><p>창 안의 KlickyHaptics 아이콘을 <b>Applications</b> 폴더로 끌어 놓으세요.</p></li>
+        <li><strong>설치한 앱을 여세요</strong><p>Finder의 <b>응용 프로그램</b>에서 KlickyHaptics를 이중 클릭하세요. 바로 열리면 설치가 끝났어요.</p></li>
+        <li>
+          <strong>Apple이 앱을 확인할 수 없다고 하면</strong>
+          <p>이 버전은 Apple 공증을 받지 않았어요. 출처가 확실하고 파일이 변조되지 않은 경우에만 경고 창을 닫고 아래 설정으로 이동하세요.</p>
+          <p class="guide-path">시스템 설정 <span>›</span> 개인정보 보호 및 보안</p>
+          <p>아래쪽 <b>보안</b>에서 KlickyHaptics 옆의 <b>‘그래도 열기’</b>를 누른 뒤 <b>‘열기’</b>를 선택하세요. 버튼은 실행을 시도한 후 약 1시간 동안 표시돼요.</p>
+          <small>앱 손상이나 악성코드 감지 경고가 뜨면 열지 마세요. <a href="https://support.apple.com/ko-kr/102445" target="_blank" rel="noopener">Apple 안내 ↗</a></small>
+        </li>
+      </ol>
+      <div class="guide-foot">
+        <a href="https://github.com/EJH-BAE/KlickyHaptics/releases/download/v1.4.0/KlickyHaptics-arm64.dmg">DMG 다시 받기 ↓</a>
+        <button>확인</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

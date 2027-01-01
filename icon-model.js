@@ -50,7 +50,7 @@ function createKlickyModel(canvas) {
       }
       P *= scale;
       N = rotate(normal, pose);
-      gl_Position = vec4(P.xy * size, -0.23 * P.z, 1.0 - P.z / 6.0);
+      gl_Position = vec4(P.xy * size + vec2(-.08, .09) * deck.x, -0.23 * P.z, 1.0 - P.z / 6.0);
     }
   `)
   shader(gl.FRAGMENT_SHADER, `
@@ -60,6 +60,8 @@ function createKlickyModel(canvas) {
     uniform float spread;
     uniform vec3 deck;
     uniform sampler2D legends;
+    uniform vec3 tint;
+    uniform float dark;
     void main() {
       vec3 n = normalize(N);
       vec3 v = normalize(vec3(0., 0., 6.) - P);
@@ -82,11 +84,15 @@ function createKlickyModel(canvas) {
         float ao = exp(-max(0., min(d, crossDist)) * 24.);
         color -= vec3(.23, .17, .055) * ao * max(0., n.z) * exp(-4. * spread);
       } else if (material < 1.5) {
-        color = mix(vec3(.012, .094, .57), vec3(.075, .465, 1.),
+        color = mix(tint * vec3(.28, .25, .57), tint,
           clamp(.05 + .91 * key + .41 * fill, 0., 1.));
         color += vec3(.02, .075, .08) * (local.y + .18);
         color += vec3(.0, .12, .18) * smoothstep(.25, .91, r.y);
-        color += vec3(.12, .26, .45) * edge;
+        // Satin, brushed and polished finishes for the three preview stems.
+        float sheen = tint.b > .8 ? 1. : (tint.r > .9 ? .38 : .64);
+        color += vec3(.12, .26, .45) * edge * sheen;
+        strip *= sheen;
+        glint *= sheen;
       } else if (material > 4.5) {
         // Aluminium case, recessed switch plate and sculpted keycaps.
         float rim = pow(1. - max(0., dot(n, v)), 3.);
@@ -97,7 +103,7 @@ function createKlickyModel(canvas) {
         } else if (material < 6.5) {
           color = vec3(.12, .17, .26) * (.45 + key);
         } else if (material < 7.5) {
-          color = vec3(.08, .37, .95) * (.55 + .52 * key) + .16 * rim;
+          color = tint * (.55 + .52 * key) + .16 * rim;
         } else {
           float i = floor(material - 7.5);
           vec2 pos = vec2(mod(i, 3.) - 1., 1. - floor(i / 3.)) * 2.2;
@@ -114,9 +120,10 @@ function createKlickyModel(canvas) {
           vec2 cell = vec2(mod(i, 4.), floor(i / 4.));
           vec2 label = clamp(uv * vec2(.5, -.5) + .5, .01, .99);
           float ink = texture2D(legends, (cell + label) * .25).a;
-          color = mix(color, vec3(.22,.295,.43), ink * face);
+          color = mix(color, color * vec3(.18,.235,.34), dark);
+          color = mix(color, mix(vec3(.22,.295,.43), white, dark), ink * face);
           float wave = max(0., 1. - abs(length(local.xy) - deck.z * 5.5) * 1.4);
-          color = mix(color, vec3(.21,.61,1.), .48 * wave * (1. - deck.z));
+          color = mix(color, mix(vec3(.04,.44,1.), tint, .22), .84 * wave * (1. - deck.z));
         }
         color += (.55 * strip + .31 * left + .39 * glint) * vec3(.88,.94,1.);
         float opacity = smoothstep(.05, .95, deck.x);
@@ -327,8 +334,9 @@ function createKlickyModel(canvas) {
   gl.enable(gl.DEPTH_TEST)
   const uniform = name => gl.getUniformLocation(program,name)
   const angles=uniform('angles'), size=uniform('size'), spread=uniform('spread'), press=uniform('press')
-  const deck = uniform('deck')
-  return ({yaw,pitch,roll,zoom,open,push,board=0,depth=0,wave=1}) => {
+  const deck = uniform('deck'), tint = uniform('tint'), night = uniform('dark')
+  const stems = [[.97, .15, .24], [.78, .41, .21], [.075, .465, 1]]
+  return ({yaw,pitch,roll,zoom,open,push,board=0,depth=0,wave=1,selected=2,dark=false}) => {
     const pixels=Math.min(canvas.width,canvas.height)*.689*zoom
     gl.viewport(0,0,canvas.width,canvas.height)
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
@@ -337,6 +345,13 @@ function createKlickyModel(canvas) {
     gl.uniform1f(spread,open)
     gl.uniform1f(press,push)
     gl.uniform3f(deck, board, depth, wave)
-    gl.drawElements(gl.TRIANGLES,board ? indices.length : iconIndices,gl.UNSIGNED_SHORT,0)
+    gl.uniform3f(tint, ...stems[selected])
+    gl.uniform1f(night, dark ? 1 : 0)
+    // As the switch lifts out, the fading plate must not occlude its underside.
+    if (board > 0 && board < 1) {
+      gl.drawElements(gl.TRIANGLES, indices.length - iconIndices, gl.UNSIGNED_SHORT, iconIndices * 2)
+      gl.clear(gl.DEPTH_BUFFER_BIT)
+    }
+    gl.drawElements(gl.TRIANGLES, board === 1 ? indices.length : iconIndices, gl.UNSIGNED_SHORT, 0)
   }
 }

@@ -1,0 +1,53 @@
+.switches > p { max-width: 42em }
+.switches .lab { --accent: var(--blue); gap: clamp(24px, 4vw, 60px) }
+.instrument { min-width: 0; background: var(--glass); backdrop-filter: blur(18px) }
+.instrument .plot { margin: 4px 0 14px }
+.instrument .plot svg { height: clamp(64px, 9svh, 110px) }
+.instrument .plot i {
+  position: absolute; inset-block: 0; border-left: 1px solid currentColor; opacity: .7;
+}
+.instrument #base-bottom { border-left: 1px dashed var(--muted) }
+#return-reference { stroke: var(--muted); stroke-dasharray: 5 4; stroke-width: 1.8; filter: none }
+.legend { display: grid; gap: 5px; margin-bottom: 16px; font-size: 14px; font-variant-numeric: tabular-nums }
+.legend > * { display: flex; gap: 10px; align-items: baseline; color: var(--muted) }
+.legend > *::before { content: ""; flex: none; width: 24px; border-top: 2px dashed; transform: translateY(-4px) }
+#sample { color: var(--blue) }
+#sample::before { border-top-style: solid }
+.pin-row, .filters { flex-wrap: wrap; font-size: 14px }
+#share, #copy, #apply, .filters button {
+  color: var(--blue); padding: 8px 12px; border-radius: 10px; font-weight: 650;
+}
+#share { background: var(--button); color: white }
+#apply, .filters button[aria-pressed=true], #keyboard button[aria-pressed=true] {
+  background: var(--button); color: white;
+}
+#copy:hover, .filters button[aria-pressed=false]:hover { background: var(--bg-alt) }
+#copy-status:not(:empty) { display: block; margin-top: 10px }
+#manual-link { width: 100%; background: var(--bg); border: 1px solid var(--line); cursor: text }
+#keyboard button[aria-pressed=false]:not(:hover) {
+  background: linear-gradient(var(--glass), var(--bg-alt)); color: var(--ink);
+}
+.instrument[data-phase=down] .readout:has(+ .plot #trace),
+.instrument[data-phase=up] .readout:has(+ .plot #return-trace) {
+  color: var(--blue); box-shadow: inset 0 -2px var(--blue);
+}
+#keyboard button { min-width: 0 }
+#quiz { border-bottom: 1px solid var(--line) }
+#quiz summary { padding: 13px 0; color: var(--blue); font-size: 16px }
+.filters { display: flex; gap: 5px; margin-bottom: 12px }
+.questions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 10px 0 18px }
+.questions fieldset { border: 0; margin: 0; padding: 0; min-width: 0 }
+.questions legend { padding: 0; font-weight: 650 }
+.questions label { display: block; padding: 6px 0; cursor: pointer; accent-color: var(--blue) }
+#quiz .pin-row { padding: 16px 0; border-top: 1px solid var(--line) }
+#apply:disabled { background: var(--bg-alt); color: var(--muted); cursor: default }
+@media (max-width: 660px) {
+  .questions { grid-template-columns: 1fr }
+  .questions label { display: inline-block; font-size: 14px; margin-right: 6px }
+  .legend { font-size: 13px }
+  .instrument .pin-row { gap: 4px }
+  .instrument :is(#share, #copy, #pin) { padding-inline: 7px; font-size: 12px }
+}
+@media (prefers-reduced-motion: reduce) {
+  #keyboard button, .bank button { transition: none; transform: none !important }
+}
